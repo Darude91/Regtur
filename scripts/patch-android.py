@@ -112,10 +112,37 @@ for d, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xx
     for name in ('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'):
         subprocess.run(['convert', str(icon), '-resize', f'{size}x{size}', str(out / f'{name}.png')], check=True)
 
-# TV-banner: donkere achtergrond met het icoon in het midden
+# TV-banner: KinoX-banner (build/banner.png), anders donkere achtergrond met het icoon in het midden
 dr = res / 'drawable'; dr.mkdir(parents=True, exist_ok=True)
-subprocess.run(['convert', '-size', '320x180', 'xc:#07080f', '(', str(icon), '-resize', '128x128', ')',
-                '-gravity', 'center', '-composite', str(dr / 'banner.png')], check=True)
+banner = icon.parent / 'banner.png'
+if banner.exists():
+    shutil.copy(banner, dr / 'banner.png')
+else:
+    subprocess.run(['convert', '-size', '320x180', 'xc:#07080f', '(', str(icon), '-resize', '128x128', ')',
+                    '-gravity', 'center', '-composite', str(dr / 'banner.png')], check=True)
+
+# KinoX-stijl: opstartscherm (alle splash.png-varianten), donkere statusbalk/navigatiebalk en achtergrond
+splash_src = icon.parent / 'splash.png'
+if splash_src.exists():
+    for sp in res.glob('drawable*/splash.png'):
+        ident = subprocess.run(['identify', '-format', '%wx%h', str(sp)], capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(['convert', str(splash_src), '-resize', ident + '^', '-gravity', 'center', '-extent', ident, str(sp)], check=True)
+DARK = '#07080F'
+styles = res / 'values/styles.xml'
+if styles.exists():
+    st = styles.read_text(encoding='utf8')
+    if 'kinox-stijl' not in st:
+        st = st.replace('<resources>', '<resources>\n    <!-- kinox-stijl -->', 1)
+        extra = ('        <item name="android:statusBarColor">' + DARK + '</item>\n'
+                 '        <item name="android:navigationBarColor">' + DARK + '</item>\n'
+                 '        <item name="android:windowBackground">' + DARK + '</item>\n')
+        st = re.sub(r'(<style name="AppTheme.NoActionBar"[^>]*>\n)', lambda m: m.group(1) + extra, st, count=1)
+        st = re.sub(r'(<style name="AppTheme.NoActionBarLaunch"[^>]*>\n)',
+                    lambda m: m.group(1) + '        <item name="windowSplashScreenBackground">' + DARK + '</item>\n', st, count=1)
+        styles.write_text(st, encoding='utf8')
+bgx = res / 'values/ic_launcher_background.xml'
+if bgx.exists():
+    bgx.write_text(re.sub(r'(<color name="ic_launcher_background">)[^<]*(</color>)', r'\g<1>' + DARK + r'\2', bgx.read_text(encoding='utf8')), encoding='utf8')
 # Externe-speler-plugin (Java) in het pakket van de app zetten
 src = pathlib.Path(__file__).parent / 'android'
 jdir = root / 'app/src/main/java' / pathlib.Path(*app_id.split('.'))

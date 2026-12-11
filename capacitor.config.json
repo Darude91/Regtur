@@ -18,5 +18,6 @@
     "contentInset": "always",
     "allowsLinkPreview": false,
     "limitsNavigationsToAppBoundDomains": false
-  }
+  },
+  "backgroundColor": "#07080f"
 }

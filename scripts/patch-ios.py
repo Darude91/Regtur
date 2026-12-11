@@ -18,6 +18,8 @@ with open(plist_path, 'rb') as f:
 pl['NSAppTransportSecurity'] = {'NSAllowsArbitraryLoads': True, 'NSAllowsArbitraryLoadsInWebContent': True, 'NSAllowsLocalNetworking': True}
 pl['LSApplicationQueriesSchemes'] = sorted(set(pl.get('LSApplicationQueriesSchemes', [])) | {'vlc-x-callback', 'vlc', 'infuse'})
 pl['UIBackgroundModes'] = sorted(set(pl.get('UIBackgroundModes', [])) | {'audio'})
+pl['CFBundleDisplayName'] = 'KinoX'
+pl['UIUserInterfaceStyle'] = 'Dark'          # KinoX is donker: lichte statusbalktekst, donkere systeemkleuren
 pl['NSLocalNetworkUsageDescription'] = 'KinoX verbindt met je IPTV-server en apparaten in je netwerk.'
 with open(plist_path, 'wb') as f:
     plistlib.dump(pl, f)
@@ -32,4 +34,17 @@ if appicon.exists() and icon.exists():
   "info" : { "author" : "xcode", "version" : 1 }
 }
 ''', encoding='utf8')
+# opstartscherm: donker met het KinoX-logo
+splash_src = icon.parent / 'splash.png'
+sdir = root / 'App/App/Assets.xcassets/Splash.imageset'
+if sdir.exists() and splash_src.exists():
+    for f in sdir.glob('*.png'):
+        shutil.copy(splash_src, f)
+sb = root / 'App/App/Base.lproj/LaunchScreen.storyboard'
+if sb.exists():
+    t = sb.read_text(encoding='utf8')
+    t = t.replace('<color key="backgroundColor" systemColor="systemBackgroundColor"/>',
+                  '<color key="backgroundColor" red="0.027" green="0.031" blue="0.059" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>')
+    t = t.replace('appearance="light"', 'appearance="dark"')
+    sb.write_text(t, encoding='utf8')
 print('iOS-patch toegepast')
