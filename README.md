@@ -62,7 +62,8 @@ mpv zit nu **in KinoX zelf**; je hoeft geen losse speler meer te installeren.
 - **Webspeler:** bovenin bij een OpenSubtitles-ondertitel **− / +** (0,5 s eerder of later, wordt per titel onthouden) en **↻** voor de volgende gevonden ondertitel. Op Windows kan je in mpv zelf ook **z / x** (−/+ 0,1 s) gebruiken.
 - **Afleveringen:** plaatje, speelduur en korte beschrijving per aflevering. Heeft je provider die niet (of overal dezelfde poster), dan vult KinoX ze aan via TVMaze (gratis, geen sleutel; wordt 30 dagen bewaard). Zonder plaatje staat er een nette lege tegel.
 - **Meer zoals dit:** onderaan elke film of serie een rij uit je eigen aanbod (dus altijd afspeelbaar), gekozen op genre, jaar, beoordeling en titelreeks; dubbele titels uit andere bronnen worden overgeslagen.
-- **Windows, ingebouwde mpv (experimenteel):** staat standaard uit; aanzetten schakelt de hardwareversnelling van KinoX uit (herstart nodig), zodat Chromium mpv niet meer overdekt.
+- **Windows, ingebouwde mpv:** staat standaard aan: mpv opent randloos precies over het KinoX-venster, met hardwareversnelling en de gewone mpv-bediening. Esc of Backspace = terug.
+- **Live tv:** speelt standaard af in mpv; in ⚙ Instellingen kun je terug naar de webspeler (Automatisch).
 
 ## Externe spelers & volgende aflevering
 Kies bij ⚙ een externe speler (Windows: VLC, mpv, MPC-HC, PotPlayer…; Android: VLC, mpv, MX Player, Just Player, Kodi…).

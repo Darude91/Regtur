@@ -142,7 +142,7 @@
       <select id="setCatchup" class="sel" style="width:auto;margin:0"><option value="m3u8">m3u8 (HLS)</option><option value="ts">ts</option></select></label>
 
     <div id="liveEngRow">
-    <label class="toggle"><span style="flex:1">Live-speler<small>Automatisch = webspeler (met programmagids). Lukt live niet of wil je liever mpv: kies "Altijd externe speler" (Android ook hls.js).</small></span>
+    <label class="toggle"><span style="flex:1">Live-speler<small>Standaard speelt live tv af in mpv ("Altijd externe speler"). Kies "Automatisch" voor de webspeler (met programmagids; Android ook hls.js).</small></span>
       <select id="setLiveEng" class="sel" style="width:auto;margin:0"><option value="auto">Automatisch</option><option value="hls">hls.js</option><option value="native">Ingebouwd</option><option value="ext">Altijd externe speler</option></select></label>
     <label class="toggle"><input type="checkbox" id="setLiveAutoExt"><span>Bij mislukken automatisch in externe speler<small>Start de zender in mpv als de webspeler geen beeld krijgt.</small></span></label>
     </div>
@@ -202,7 +202,6 @@
     <div id="extWin">
       <div class="two"><input id="setWinPath" placeholder="C:\Program Files\VideoLAN\VLC\vlc.exe"><button class="btn" id="btnWinBrowse" type="button">Bladeren…</button></div>
       <p class="hint" id="winFound"></p>
-      <label class="toggle"><input type="checkbox" id="setWinEmbed"><span>mpv ingebouwd in het KinoX-venster (experimenteel)<small>Uit = mpv opent als los venster. Aan = mpv opent randloos precies over KinoX heen (zelfde beeld en bediening als losse mpv). Esc of Backspace = terug naar KinoX, F of dubbelklik = volledig scherm.</small></span></label>
       <input id="setWinArgs" placeholder="Extra opties (optioneel), bijv. --fullscreen {url}">
       <p class="hint"><code>{url}</code> en <code>{title}</code> worden ingevuld. Leeg = standaard voor VLC, mpv, MPC en PotPlayer.</p>
     </div>

@@ -98,6 +98,11 @@ if (MPV_DEFAULT && !state.settings.ext.mpvDefault) {   // eenmalig: bestaande in
   if (ENV.electron) state.settings.ext.winPath = '';   // wordt hieronder opnieuw gekozen: ingebouwde/gevonden mpv
   LS.set('settings', state.settings);
 }
+if (MPV_DEFAULT && !state.settings.ext.liveMpv) {   // eenmalig: live tv standaard in mpv (zelf gekozen hls.js/ingebouwd blijft staan)
+  state.settings.ext.liveMpv = 1;
+  if (!state.settings.liveEngine || state.settings.liveEngine === 'auto') state.settings.liveEngine = 'ext';
+  LS.set('settings', state.settings);
+}
 for (const b of BUILTIN) if (!(b.id in state.settings.builtin)) state.settings.builtin[b.id] = b.on;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -2220,7 +2225,7 @@ async function openExternal(url, title = '', ctx = null, fromStart = false) {
     }
     if (!path) { toast('Kies eerst een externe speler bij ⚙ Instellingen'); renderSettings(); $('#settings').hidden = false; return; }
     const token = 'w' + Date.now(); winRuns[token] = { ctx, list };
-    const r = await window.kdNative.openPlayer({ token, path, args: state.settings.ext.winArgs, url: dlExt(url), title, playlist: list.map(x => ({ ...x, url: dlExt(x.url) })), subUrl, subLang, fromStart: !!fromStart, embed: state.settings.ext.winEmbedOn === true, live: !!(list.live || (ctx && ctx.it && ctx.it.kind === 'live')) }).catch(e => ({ ok: false, msg: e.message }));
+    const r = await window.kdNative.openPlayer({ token, path, args: state.settings.ext.winArgs, url: dlExt(url), title, playlist: list.map(x => ({ ...x, url: dlExt(x.url) })), subUrl, subLang, fromStart: !!fromStart, embed: true, live: !!(list.live || (ctx && ctx.it && ctx.it.kind === 'live')) }).catch(e => ({ ok: false, msg: e.message }));
     if (r.ok && r.path && r.path !== state.settings.ext.winPath) { state.settings.ext.winPath = r.path; saveSettings(); }
     if (!r.ok) toast('Openen mislukt: ' + (r.msg || 'onbekende fout'), 4000);
     else if (r.embedded) toast('mpv speelt af in KinoX — Esc = terug, F = volledig scherm', 3500);
@@ -2418,7 +2423,7 @@ function renderSettings() {
   $('#extAndroid').hidden = m !== 'android'; $('#extWin').hidden = m !== 'windows'; $('#extWeb').hidden = m !== 'web'; $('#extIos').hidden = m !== 'ios'; $('#setIosApp').value = e.iosApp || 'vlc';
   $('#setExtApp').innerHTML = ANDROID_PLAYERS.map(([id, n]) => `<option value="${id}" ${e.app === id ? 'selected' : ''}>${esc(n)}</option>`).join('');
   $('#setExtPkg').hidden = e.app !== 'custom'; $('#setExtPkg').value = e.pkg || '';
-  $('#setWinPath').value = e.winPath || ''; $('#setWinArgs').value = e.winArgs || ''; $('#setWinEmbed').checked = e.winEmbedOn === true; $('#setOsHash').checked = state.settings.osHash !== false;
+  $('#setWinPath').value = e.winPath || ''; $('#setWinArgs').value = e.winArgs || ''; $('#setOsHash').checked = state.settings.osHash !== false;
   if (m === 'windows' && window.kdNative) window.kdNative.detectPlayers().then(list => {
     $('#winFound').innerHTML = list.length ? 'Gevonden: ' + list.map(p => `<button class="linkbtn" data-wp="${esc(p.path)}">${esc(p.name)}</button>`).join(' · ') : 'Geen bekende speler gevonden — kies zelf een .exe.';
   }).catch(() => {});
@@ -2456,10 +2461,6 @@ $('#settings').addEventListener('change', e => {
   if (t.id === 'setWinPath') { state.settings.ext.winPath = t.value.trim().replace(/^"|"$/g, ''); saveSettings(); }
   if (t.id === 'setWinArgs') { state.settings.ext.winArgs = t.value; saveSettings(); }
   if (t.id === 'setOsHash') { state.settings.osHash = t.checked; saveSettings(); }
-  if (t.id === 'setWinEmbed') {
-    state.settings.ext.winEmbedOn = t.checked; saveSettings();
-    toast(t.checked ? 'mpv speelt voortaan af in het KinoX-venster' : 'mpv opent voortaan als los venster', 3000);
-  }
   if (t.id === 'setProxy') { state.settings.proxy = t.value.trim(); saveSettings(); reloadSoon(); }
   if (t.name === 'stype') document.querySelectorAll('#subForm [data-for]').forEach(d => (d.hidden = d.dataset.for !== t.value));
 });
