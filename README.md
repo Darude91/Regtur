@@ -1,0 +1,164 @@
+# 📺 Kijkdoos — IPTV voor Android, Windows en web
+
+Gratis films, series en live tv op één plek, plus je eigen IPTV-abonnementen.
+Alles blijft zichtbaar: er wordt niets gecontroleerd, verborgen of samengevoegd — elke zender, serie en film staat er zoals de bron hem aanlevert.
+
+**Downloads (Android .apk / Windows .exe):** [Releases → latest](https://github.com/Darude91/Regtur/releases/latest)
+
+## Wat zit erin
+- **Films** en **Series** (en **Live TV** zodra er zenders zijn), Netflix-achtige rijen met thumbnails
+- **Gratis bronnen:**
+  - Internet Archive — duizenden rechtenvrije speelfilms, tv-series en tekenfilms (on demand), met rijen voor **kinder- & familiefilms, animatiefilms, kinder-tv, tekenfilms en sprookjes**, plus de open films van Blender
+  - iptv-org — openbaar beschikbare film-, serie-, klassieke, animatie-, **kinder-, familie- en comedykanalen** + Nederlandse zenders (aan/uit te zetten bij ⚙; documentaires, Nederlandstalig en België staan standaard uit)
+  - Free-TV — gecureerde lijst legale gratis zenders (standaard uit)
+- **Abonnementen:** Xtream Codes (server + gebruikersnaam + wachtwoord) of een M3U-link.
+  Films, series (met seizoenen/afleveringen) en zenders worden automatisch ingedeeld.
+  Een verlopen of niet-werkend abonnement toont niets.
+- **Altijd een plaatje:** posters worden klein (sneller, vooral op Android TV) ingeladen. Ontbreekt er een of laadt hij niet, dan zoekt Kijkdoos er zelf een (iTunes); lukt dat niet, dan staat er een kleurvlak met initialen.
+- **Hoogste kwaliteit:** de webspeler kiest bij HLS altijd de variant met de hoogste bitrate, mpv (Windows) start met `--hls-bitrate=max` en een grote buffer, en bij Internet Archive wordt per titel het grootste (= beste) mp4-bestand gekozen. (mpv/MPVNova op Android doen standaard al `hls-bitrate=max`.)
+- Zoeken, detailpagina's, automatisch volgende aflevering, "Kopieer link" voor VLC.
+
+## Installeren
+| Platform | Hoe |
+|---|---|
+| Android | Download `Kijkdoos.apk` uit Releases en installeer (onbekende bronnen toestaan) |
+| Windows | `Kijkdoos-Setup-x.exe` of de portable `.exe` uit Releases |
+| Beide (lichtgewicht) | Open de web-versie in Chrome/Edge → *Installeren* / *Toevoegen aan startscherm* |
+
+De Android- en Windows-app hebben geen browserbeperkingen (CORS, http-streams) en tonen dus meer zenders dan de web-versie.
+
+## Web-versie met proxy (optioneel)
+Veel IPTV-servers blokkeren browsers. Draai `python3 proxy.py` (bijv. op een Raspberry Pi) en
+open `http://<pi-ip>:8090/`, of vul `http://<pi-ip>:8090/proxy?url=` in bij ⚙ → CORS-proxy.
+
+## Zelf bouwen
+Elke push naar `main` bouwt via GitHub Actions automatisch de web-versie (Pages), de APK en de EXE.
+Lokaal: `npm install && npm start` (Windows-app) of `npx cap add android && npx cap sync && npx cap open android`.
+
+> Kijkdoos levert zelf geen content; het speelt openbare gratis streams en jouw eigen abonnementen af.
+
+
+## Standaardspeler: mpv — ingebouwd (v2.1)
+mpv zit nu **in Kijkdoos zelf**; je hoeft geen losse speler meer te installeren.
+- **Android (telefoon/tablet):** ingebouwde mpv (libmpv, dezelfde motor als *mpv for Android*). Tikken = bediening, dubbeltik links/rechts = −10/+10 s, midden = pauze. Knoppen voor ondertitels, audiospoor en sluiten.
+- **Android TV / Google TV / Fire TV:** dezelfde ingebouwde mpv met **MPVNova-achtige bediening**: OK = pauze + balk, ◀ ▶ = spoelen (ingedrukt houden = 30/60 s), ▲ ▼ = balk, Terug = balk dicht / stoppen, mediatoetsen werken.
+- **Windows:** de meegeleverde `mpv.exe` speelt **in het Kijkdoos-venster** (beweegt, schaalt en gaat volledig scherm mee). Esc/Backspace = terug, F of dubbelklik = volledig scherm. Uit te zetten bij ⚙ → Speler (dan weer een los mpv-venster).
+- Techniek: Android `scripts/android/MpvActivity.java` + AAR `dev.jdtech.mpv:libmpv` (via `patch-android.py`); Windows `electron/main.js` (`--wid` + IPC-pijp).
+- Lukt de ingebouwde mpv op een toestel niet (bijv. heel oude Android), dan valt Kijkdoos terug op *mpv for Android* / *MPVNova* als die geïnstalleerd zijn, anders op de webspeler. Na 2× een motorfout gebruikt dat toestel voortaan de losse app. Die losse apps blijven ook kiesbaar bij ⚙ → Speler.
+- De APK wordt ruim 40 MB groter (libmpv + FFmpeg voor ARM 32/64-bit en x86_64).
+- Licentie: libmpv/FFmpeg zijn (L)GPL; wie de APK verspreidt hoort de broncode van die onderdelen te kunnen aanwijzen (zie de libmpv-android-repository).
+- Is de speler niet geïnstalleerd, dan biedt Kijkdoos de installatiepagina aan of speelt hij met de webspeler.
+- **Uitzondering: live tv** opent altijd in de webspeler (Windows én Android), zodat 📅 Gids en ⏪ Terugkijken in de speler beschikbaar zijn. Films en series gaan nog steeds naar mpv. Wil je een zender toch in mpv, gebruik dan de knop ↗ op de zenderpagina.
+- Uitzetten of een andere speler kiezen kan bij ⚙ → Speler. De browser-versie blijft de webspeler gebruiken.
+- Hervatten, ondertitels (OpenSubtitles, Nederlands eerst) en automatisch de volgende aflevering werken ook met de ingebouwde mpv.
+
+## v2.1.1 — mpv op Windows hersteld
+- **Live tv in mpv op Windows:** ⚙ → *Live-speler* → "Altijd externe speler" opent zenders (met de hele groep als zaplijst) in mpv; "Bij mislukken automatisch in externe speler" werkt nu ook op Windows (webspeler geeft geen beeld → mpv). Standaard blijft live in de webspeler vanwege de programmagids.
+- **Verouderd spelerpad:** wees het bewaarde pad naar een mpv die er niet meer staat (typisch bij de portable .exe, die bij elke start naar een andere tijdelijke map uitpakt), dan gaf Kijkdoos "Speler niet gevonden". Nu valt hij terug op de meegeleverde/gevonden mpv en onthoudt die.
+- **Ingebouwd afspelen mislukt?** Start de ingebouwde mpv (`--wid`) niet, dan opent Kijkdoos automatisch een los mpv-venster. Meldt mpv een fout, dan toont Kijkdoos die als melding; het volledige mpv-log staat in `%TEMP%\kijkdoos\mpv.log`.
+
+## v2.2 — ondertitels die kloppen, afleveringsplaatjes, meer zoals dit
+- **Ondertitel exact op bestand (hash):** Kijkdoos leest 2 × 64 KB van de stream (begin en einde) en vraagt OpenSubtitles om de ondertitel die precies bij dat bestand hoort. Lukt dat niet (server zonder Range-verzoeken), dan wordt er zoals eerder op titel gezocht. Uitzetten kan bij ⚙ → Ondertitels. Een ✓ in de speler betekent: exact passend.
+- **Webspeler:** bovenin bij een OpenSubtitles-ondertitel **− / +** (0,5 s eerder of later, wordt per titel onthouden) en **↻** voor de volgende gevonden ondertitel. Op Windows kan je in mpv zelf ook **z / x** (−/+ 0,1 s) gebruiken.
+- **Afleveringen:** plaatje, speelduur en korte beschrijving per aflevering. Heeft je provider die niet (of overal dezelfde poster), dan vult Kijkdoos ze aan via TVMaze (gratis, geen sleutel; wordt 30 dagen bewaard). Zonder plaatje staat er een nette lege tegel.
+- **Meer zoals dit:** onderaan elke film of serie een rij uit je eigen aanbod (dus altijd afspeelbaar), gekozen op genre, jaar, beoordeling en titelreeks; dubbele titels uit andere bronnen worden overgeslagen.
+- **Windows, ingebouwde mpv (experimenteel):** staat standaard uit; aanzetten schakelt de hardwareversnelling van Kijkdoos uit (herstart nodig), zodat Chromium mpv niet meer overdekt.
+
+## Externe spelers & volgende aflevering
+Kies bij ⚙ een externe speler (Windows: VLC, mpv, MPC-HC, PotPlayer…; Android: VLC, mpv, MX Player, Just Player, Kodi…).
+Start je een aflevering vanuit een serie, dan gaat de speler automatisch door met de volgende:
+- **Windows (VLC/mpv/…):** Kijkdoos geeft een afspeellijst met de gekozen en alle volgende afleveringen mee.
+- **Android:** MX Player krijgt de hele lijst; bij VLC, mpv en Just Player start Kijkdoos de volgende aflevering zodra de speler meldt dat de vorige uit is. Geeft een speler dat niet door, dan vraagt Kijkdoos of de volgende mag starten.
+
+## Live TV zappen & afstandsbediening (Android TV)
+Start een zender uit een groep, dan zit de hele groep in een zapper:
+- **▲ / ▼** (of kanaal +/−, PageUp/PageDown): volgende / vorige zender · **cijfertoetsen**: direct naar zendernummer
+- **OK**: zenderlijst openen (kies met ▲ ▼, OK om te schakelen, Terug om te sluiten)
+- Externe speler (Windows): de hele groep gaat als afspeellijst mee; zap met "volgende/vorige" in VLC/mpv
+- Menu's en instellingen zijn volledig met de pijltjes en OK te bedienen; TV-modus staat aan op Android TV (⚙ → TV-modus)
+
+## Series per genre
+Series staan zowel per categorie van je aanbieder als in genre-rijen (Drama, Romantiek, Thrillers, Misdaad, Actie, …), gebaseerd op de genre-gegevens die de aanbieder per serie meegeeft. Een genre-rij verschijnt vanaf 8 series.
+
+## Categorieën-menu
+Bovenin staat naast de taalknop een **☰ Categorieën**-menu: alle categorieën en genres van het huidige tabblad (Films / Series / Live TV), met zoekveld. Kies er één om hem als raster te openen. Genre-rijen staan op Series nu tussen de aanbiedercategorieën verspreid, net als bij Films.
+
+## Laatst gekeken
+Het tabblad **Laatst gekeken** toont per soort (films, series, zenders) wat je het laatst hebt afgespeeld (max. 60, alleen op dit apparaat bewaard). Klik een kaart om opnieuw te openen/af te spelen.
+
+## Instellingen/menu's met de afstandsbediening
+Zodra een scherm (instellingen, detail, raster, menu) open is, wordt de achtergrond vergrendeld en gaat de focus naar binnen; pijltjes werken dan altijd, ook als TV-modus niet automatisch herkend is. Zet anders in ⚙ "TV-modus" op **Aan**.
+
+## Hervatten & ondertitels
+- **Ingebouwde speler:** onthoudt per film/aflevering waar je gebleven bent (ook na een dag of herstart) en springt daar zelf naar toe. Knoppen tonen "⏵ Hervatten (12:34)" en "Van begin af"; afleveringen tonen hun hervat-tijd. Uitgekeken (laatste ~3%) telt als klaar.
+- **Externe speler Android:** Kijkdoos geeft de opgeslagen positie mee (MX Player, VLC, Just Player, mpv) en bewaart wat de speler bij stoppen terugmeldt.
+- **Externe speler Windows:** mpv start met `--save-position-on-quit`, VLC met `--qt-continue=2` (zelf hervatten).
+- **Ondertitels:** ingebouwde speler zet Nederlands aan, anders Engels (niet als de titel al Nederlands gesproken is). mpv krijgt `--slang=nl,nld,dut,en,eng`, VLC `--sub-language=nl,en`. Op Android bepaalt de externe speler zelf: stel daar in MX/VLC de voorkeurstaal ondertitels in op Nederlands, dan Engels. **mpv for Android en MPVNova** kunnen na het starten niet bevraagd worden: Kijkdoos zet daar direct een Nederlandse OpenSubtitles-ondertitel aan (een Engelse wordt alleen toegevoegd). Voor ingebouwde Nederlandse sporen: zet in de mpv-app bij instellingen → mpv.conf de regel `slang=nl,nld,dut,en,eng`. **Windows-mpv en de webspeler** kijken ~9 s na het starten of er een Nederlands ondertitelspoor is; zo niet, dan wordt de OpenSubtitles-ondertitel toegevoegd en aangezet.
+
+## Ondertitels via OpenSubtitles
+Er zit een standaard-API-sleutel in de app; een eigen sleutel kan bij ⚙ → "Ondertitels (OpenSubtitles)". Heeft een stream geen eigen ondertitels, dan zoekt Kijkdoos Nederlands, anders Engels, en zet die aan. Gevonden ondertitels worden lokaal bewaard (telt dus maar één download). Ingebouwde speler: altijd; Windows: mpv/VLC bij losse films en afleveringen; Android: MX Player/Just Player/VLC voor de eerste titel.
+
+## Downloads (offline kijken)
+Bij elke film en aflevering staat een **⬇**-knop (bij een serie ook "Hele seizoen downloaden"). Gedownloade titels spelen ook zonder internet, in de ingebouwde én in de externe speler. Overzicht, voortgang, pauzeren/hervatten en verwijderen via de **⬇**-knop bovenin.
+- **Windows:** bestanden komen in de app-map (`%APPDATA%\Kijkdoos\downloads`); in het overzicht opent een knop die map. Afgebroken downloads hervatten.
+- **Android/Android TV:** opslag in de app-map van het toestel (geen toestemming nodig). Externe spelers krijgen het bestand via een FileProvider (`scripts/patch-android.py` regelt dat). Downloads lopen zolang de app open is; daarna kun je ze hervatten.
+- **Browser:** opgeslagen in IndexedDB (handig voor kleine bestanden; vereist CORS of proxy).
+- Livezenders en HLS-streams (.m3u8) kunnen niet gedownload worden.
+
+## Casten (telefoon en Windows → tv)
+Bij elke film, aflevering en zender staat **📺** (ook in de speler zelf). Er is **geen koppelcode** nodig: de apparaten worden vanzelf gevonden.
+- **Android-telefoon/tablet én Android TV:** de knop is altijd te zien. Kies je Chromecast / Google TV / Android TV met Cast in de lijst; de stream speelt dan op de tv en je toestel wordt de afstandsbediening (balk onderin: pauze, ±30 s, ander apparaat, stop). Lukt het niet, dan zegt Kijkdoos waarom (bijv. ontbrekende Google Play-services).
+- **Windows:** Kijkdoos zoekt zelf Chromecasts / Google TV's in je netwerk (mDNS) en praat er direct mee via het Cast-protocol — zonder extra programma's. Wordt er niets gevonden: controleer of pc en tv op hetzelfde netwerk zitten en of de Windows-firewall de app toestaat in het privénetwerk.
+Positie wordt onthouden en bij een serie gaat de volgende aflevering automatisch door. Cast gebruikt de standaard mediaspeler van Google: .mp4/.m3u8 werken het best; sommige .mkv/.ts-streams kan de tv niet afspelen. Gedownloade bestanden worden vanaf de originele stream gecast.
+Techniek: Android `scripts/android/CastPlugin.java` + `CastOptionsProvider.java` (`patch-android.py` voegt `play-services-cast-framework` en de manifest-regel toe); Windows `electron/cast.js`.
+
+## Programmagids & terugkijken (Xtream Codes)
+Live-zenders hebben een **📅**-knop (op de kaart, in de speler en met toets G/Info/Guide op de afstandsbediening). De gids toont per dag wat er loopt, met "Nu / Straks". Programma's die de provider heeft opgeslagen krijgen **⏪ Terugkijken**; het huidige programma heeft ook **⏮ Vanaf begin**. Werkt als je provider `tv_archive` aanbiedt (Xtream). De terugkijk-link is `…/timeshift/<gebruiker>/<wachtwoord>/<minuten>/<JJJJ-MM-DD:UU-MM>/<id>.m3u8`; start dat niet, kies dan bij ⚙ "Terugkijken: formaat" voor `ts`. M3U-lijsten zonder Xtream hebben geen gids.
+
+## Live tv op Android TV (v1.5)
+Live tv speelt eerst in de webspeler, maar op sommige tv's (bijv. Changhong) blijft de ingebouwde WebView-speler hangen zonder foutmelding. Vanaf 1.5.0:
+- Kijkdoos kiest zelf een **motor** (hls.js of de ingebouwde speler), controleert na enkele seconden of er echt beeld loopt en schakelt anders automatisch over. De werkende motor wordt per apparaat onthouden.
+- Lukt het niet, dan start de zender automatisch in **MPVNova/mpv** (uit te zetten bij ⚙ → "Bij mislukken automatisch in externe speler"). De foutmelding toont wat er mis ging (bijv. `hls.js: networkError … · ingebouwde speler: mediafout 4`) en is met de afstandsbediening bedienbaar.
+- ⚙ → **Live-speler (Android)**: Automatisch / hls.js / Ingebouwd / Altijd externe speler, om zelf te forceren.
+- Op tv: laadindicator, geen 4K-varianten (max 1080p) en kleinere buffers tegen geheugenproblemen, herstel na netwerkhik (opnieuw verbinden), Xtream `.ts`-adressen worden als `.m3u8` geprobeerd, en snel doorzappen start pas na een korte rust.
+
+## Nederlandse ondertitels (v1.5.1)
+Nederlands wordt automatisch gekozen als de stream zelf een Nederlands spoor heeft (webspeler, mpv Windows, mpv/MPVNova Android).
+Heeft de stream er geen, dan haalt Kijkdoos de Nederlandse ondertitel van OpenSubtitles op:
+- **Webspeler** en **mpv (Windows):** 30 seconden na het starten wordt gecontroleerd of er een Nederlands spoor is; zo niet, dan wordt de OpenSubtitles-ondertitel toegevoegd en aangezet.
+- **mpv / MPVNova (Android):** deze spelers laten zich na het starten niet aansturen, dus de OpenSubtitles-ondertitel wordt bij het starten meegegeven en aangezet. Wil je dat een ingebouwd Nederlands spoor voorrang krijgt, zet dan in mpv/MPVNova de voorkeurstaal voor ondertitels op `nld,dut,nl`.
+
+## Verder kijken & volgende aflevering (v1.6)
+Werkt zoals bij de streamdiensten:
+- **Verder kijken**-rij bovenaan Films en Series, met voortgangsbalk. Series tonen de aflevering waar je was of "Volgende: S1 · A4".
+- **Detailpagina:** grote knop bovenaan — *Verder kijken · Afl. 3 (12:30)*, *Volgende aflevering*, *Afspelen* of *Opnieuw kijken*. Afleveringen krijgen ✓ Gezien of een voortgangsbalkje; het juiste seizoen staat al open.
+- **Webspeler:** de laatste 25 seconden verschijnt "Volgende aflevering" (OK of klik = meteen; anders start hij vanzelf aan het einde). Na de laatste aflevering/film sluit de speler. Hervatten begint 3 seconden eerder.
+- **Gezien** telt vanaf de laatste minuut / 4% (aftiteling). Opnieuw kijken wist het vinkje.
+- **Externe spelers:** Android (mpv/MPVNova/VLC/Just/MX) meldt positie en uitgekeken terug; mpv op Windows schrijft per aflevering de voortgang weg (ook binnen een afspeellijst) en Kijkdoos verwerkt die zodra mpv sluit. VLC op Windows meldt niets terug.
+
+## iPhone & iPad (v1.7, experimenteel)
+Dezelfde web-app in een Capacitor-iOS-schil (`scripts/patch-ios.py`, job `ios` in de workflow). Op iOS speelt alles in de ingebouwde speler (native HLS, **AirPlay** via de knop in de speler); live-tv, ondertitels, verder kijken en volgende aflevering werken zoals in de web-app.
+- Niet beschikbaar op iOS: downloads naar opslag, casten naar Chromecast (gebruik AirPlay) en mpv. Voor MKV e.d. gebruik je ↗ → **VLC of Infuse** (⚙ → Externe speler).
+- **Installeren:** de build levert `Kijkdoos-unsigned.ipa` (niet ondertekend). Zet hem op je toestel met Sideloadly of AltStore (gratis Apple ID, 7 dagen geldig, daarna opnieuw) of TrollStore. Voor TestFlight/App Store is een betaald Apple Developer-account nodig.
+- Zonder installatie kan het ook: open de web-versie in Safari → Deel → *Zet op beginscherm* (zie "Web-versie met proxy" voor http-streams).
+- Let op: nog nooit op een echt toestel getest.
+
+## Live tv in de webspeler op Android TV (v1.7.1)
+- Nieuwe motor: **hls.js met laden via de native HTTP-laag van de app** (geen CORS, geen kapotte WebView-XHR). Op tv is dat nu de eerste keuze; daarna de ingebouwde speler, daarna hls.js met gewone XHR, en pas dan mpv/MPVNova. Terugkijken gebruikt dezelfde volgorde.
+- Lukt het toch niet: ⚙ → Over/Info toont onder "Laatste live-fout" wat er per motor misging (bijv. `hls.js: networkError … HTTP 403`).
+- **Programmagids/terugkijken op tv:** houd **OK ingedrukt** op een zender (of druk Menu/Info/geel), of druk tijdens het kijken op OK → bovenaan de lijst staat 📅 *Programmagids / terugkijken*.
+
+## v1.7.3 — live-tv weer snel
+- De **ingebouwde speler is weer de eerste keus** op alle Android-toestellen (telefoon én tv), zoals in de oorspronkelijke versie. hls.js is alleen terugval.
+- Een andere motor wordt pas onthouden na **2× achter elkaar** een mislukte start met de ingebouwde speler; een trage zender telt niet meer als "kapot" (wachttijd 15 s i.p.v. 9 s).
+- hls.js heeft weer de oorspronkelijke instellingen (low-latency voor live). Alleen de variant die alles via de app-brug laadt begint op ≤720p en schakelt automatisch, omdat die zwaarder is.
+- Blijft live op een oude tv toch haperen in de webspeler? ⚙ → Live-speler → "Altijd externe speler" (mpv/MPVNova).
+
+## Nieuwe uitstraling (v2.0)
+Streaming-look zoals Netflix, Disney+ en Prime:
+- **Billboard** bovenaan Films/Series: schermbrede hero met ambient achtergrond, titel, jaar/beoordeling, korte omschrijving en grote knop; wisselt elke 9 s tussen 6 uitgelichte titels (bolletjes om te kiezen; op tv wisselt hij niet vanzelf).
+- **Menubalk** is doorzichtig over de hero en wordt vast en wazig bij scrollen; tabs met accentlijn.
+- **Rijen en kaarten:** grotere titels, zachte zoom + schaduw bij aanwijzen/focus, pijltjes ‹ › bij rijen (muis), "Alles ›" verschijnt bij aanwijzen.
+- **Telefoon:** tabbalk onderin (Films · Series · Live · Geschiedenis) en een compacte bovenbalk.
+- **Tv:** grotere teksten, witte focusrand met schaduw, gevulde hero-knop met oranje focus.
+- **Detailvenster:** grotere banner, witte hoofdknop, nettere chips.
