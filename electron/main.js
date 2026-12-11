@@ -1,6 +1,6 @@
 // Windows-app: laadt de web-app zonder browserbeperkingen (geen CORS, http-streams toegestaan)
 // en kan streams doorgeven aan een externe speler (VLC, mpv, MPC-HC, PotPlayer, …).
-const { app, BrowserWindow, shell, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, dialog, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -9,18 +9,12 @@ const net = require('net');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-// Experimenteel (ingebouwde mpv): Chromium tekent op Windows via DirectComposition en dat legt zich over het venster van mpv (--wid):
-// geluid wel, beeld zwart. Zonder hardwareversnelling tekent Chromium via een gewone venster-bitmap en blijft mpv zichtbaar.
-// Het kan alleen bij het opstarten, daarom een vlag in de gebruikersmap (wordt gezet via ⚙ → "mpv ingebouwd").
+// Ingebouwde mpv: mpv tekent in een apart, door Kijkdoos aangestuurd (niet-Chromium) hostvenster, zodat Kijkdoos gewoon
+// met hardwareversnelling kan blijven tekenen. De oude methode (hardwareversnelling van Kijkdoos uitzetten via een vlag)
+// is niet meer nodig: een eventuele oude vlag wordt hier opgeruimd.
 const embedSwFlag = () => path.join(app.getPath('userData'), 'embed-sw.flag');
-try { if (process.platform === 'win32' && fs.existsSync(embedSwFlag())) app.disableHardwareAcceleration(); } catch {}
-ipcMain.handle('kd:embedSw', (_e, on) => {
-  try {
-    if (on) { fs.mkdirSync(path.dirname(embedSwFlag()), { recursive: true }); fs.writeFileSync(embedSwFlag(), '1'); }
-    else fs.rmSync(embedSwFlag(), { force: true });
-    return { ok: true };
-  } catch (e) { return { ok: false, msg: e.message }; }
-});
+try { fs.rmSync(embedSwFlag(), { force: true }); } catch {}
+ipcMain.handle('kd:embedSw', () => ({ ok: true }));
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -133,18 +127,64 @@ function closeEmbed() {
   const r = embedRun; if (!r) return; embedRun = null;
   try { r.sock && r.sock.destroy(); } catch {}
   r.unhook();
-  try { if (!r.host.isDestroyed()) r.host.destroy(); } catch {}
+  try { r.put && r.put('quit'); } catch {}
+  try { setTimeout(() => { try { r.host.kill(); } catch {} }, 300); } catch {}
   try { if (!r.parent.isDestroyed()) { r.parent.focus(); r.parent.webContents.focus(); } } catch {}
 }
-function startEmbed(parent, token) {
+// Hostvenster zonder Chromium: een klein PowerShell/WinForms-programma maakt een randloos venster dat eigendom is van
+// Kijkdoos en er precies overheen ligt. mpv tekent daarin (--wid). Omdat het geen Chromium-venster is, legt DirectComposition
+// zich er niet overheen en blijft hardwareversnelling in Kijkdoos aan.
+function hostScript() {
+  const f = path.join(os.tmpdir(), 'kijkdoos', 'kd-host.ps1'); fs.mkdirSync(path.dirname(f), { recursive: true });
+  const cs = [
+    'using System;', 'using System.Drawing;', 'using System.Threading;', 'using System.Windows.Forms;', 'using System.Runtime.InteropServices;',
+    'public class KdOwner : IWin32Window { public IntPtr Handle { get; private set; } public KdOwner(IntPtr h) { Handle = h; } }',
+    'public class KdHost : Form {',
+    '  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();',
+    '  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);',
+    '  [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr h);',
+    '  public KdHost() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Color.Black; Text = "Kijkdoos mpv"; }',
+    '  protected override void OnFormClosing(FormClosingEventArgs e) { if (e.CloseReason == CloseReason.UserClosing) e.Cancel = true; base.OnFormClosing(e); }',
+    '  void FocusChild() { IntPtr c = GetWindow(Handle, 5); if (c != IntPtr.Zero) SetFocus(c); }',
+    '  static Rectangle Parse(string[] p, int i) { return new Rectangle(int.Parse(p[i]), int.Parse(p[i + 1]), int.Parse(p[i + 2]), int.Parse(p[i + 3])); }',
+    '  public static void Run(long parent, string bounds) {',
+    '    SetProcessDPIAware();',
+    '    var f = new KdHost();',
+    '    f.Bounds = Parse(bounds.Split(\',\'), 0);',
+    '    f.Show(new KdOwner(new IntPtr(parent)));',
+    '    Console.Out.WriteLine("HWND " + f.Handle.ToInt64()); Console.Out.Flush();',
+    '    var t = new Thread(() => {',
+    '      string line;',
+    '      while ((line = Console.In.ReadLine()) != null) {',
+    '        string[] p = line.Split(\' \');',
+    '        if (p[0] == "bounds" && p.Length == 5) { Rectangle r = Parse(p, 1); f.BeginInvoke((Action)(() => { f.Bounds = r; })); }',
+    '        else if (p[0] == "focus") f.BeginInvoke((Action)(() => { f.FocusChild(); }));',
+    '        else if (p[0] == "quit") break;',
+    '      }',
+    '      f.BeginInvoke((Action)(() => { Application.ExitThread(); }));',
+    '    });',
+    '    t.IsBackground = true; t.Start();',
+    '    Application.Run();',
+    '  }',
+    '}'].join('\n');
+  fs.writeFileSync(f, ['param([string]$Parent, [string]$Bounds)', "$ErrorActionPreference = 'Stop'",
+    'Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @\'', cs, '\'@',
+    '[KdHost]::Run([long]$Parent, $Bounds)', ''].join('\r\n'), 'utf8');
+  return f;
+}
+async function startEmbed(parent, token) {
   if (embedRun) { killRun(embedRun); closeEmbed(); }
-  const host = new BrowserWindow({
-    parent, ...parent.getContentBounds(), frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
-    fullscreenable: false, skipTaskbar: true, hasShadow: false, show: false, backgroundColor: '#000000', title: 'Kijkdoos — mpv',
-    webPreferences: { contextIsolation: true, sandbox: true },
-  });
-  host.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><html><body style="margin:0;background:#000"></body></html>'));
-  const sync = () => { try { if (!host.isDestroyed() && !parent.isDestroyed()) host.setBounds(parent.getContentBounds()); } catch {} };
+  const rect = () => screen.dipToScreenRect(parent, parent.getContentBounds());   // Electron werkt in DIP, het hostvenster in echte pixels
+  const r0 = rect();
+  const h = parent.getNativeWindowHandle();
+  const parentHwnd = (h.length >= 8 ? h.readBigUInt64LE(0) : BigInt(h.readUInt32LE(0))).toString();
+  const hostLog = path.join(os.tmpdir(), 'kijkdoos', 'host.log'); try { fs.writeFileSync(hostLog, ''); } catch {}
+  const proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', hostScript(),
+    '-Parent', parentHwnd, '-Bounds', [r0.x, r0.y, r0.width, r0.height].join(',')], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  proc.stderr.on('data', d => { try { fs.appendFileSync(hostLog, d); } catch {} });
+  proc.stdin.on('error', () => {});
+  const put = line => { try { if (!proc.stdin.destroyed) proc.stdin.write(line + '\n'); } catch {} };
+  const sync = () => { try { if (!parent.isDestroyed()) { const b = rect(); put('bounds ' + [b.x, b.y, b.width, b.height].join(' ')); } } catch {} };
   const later = () => { sync(); setTimeout(sync, 120); setTimeout(sync, 450); };
   const evs = ['move', 'resize', 'maximize', 'unmaximize', 'restore', 'enter-full-screen', 'leave-full-screen'];
   evs.forEach(ev => parent.on(ev, later));
@@ -153,20 +193,14 @@ function startEmbed(parent, token) {
   const onClose = () => { killRun(run); closeEmbed(); };
   parent.on('closed', onClose);
   const unhook = () => { evs.forEach(ev => parent.removeListener(ev, later)); parent.removeListener('enter-full-screen', fsState); parent.removeListener('leave-full-screen', fsState); parent.removeListener('closed', onClose); };
-  const run = embedRun = { parent, host, unhook, proc: null, sock: null, pipe: '\\\\.\\pipe\\kijkdoos-mpv-' + token };
+  const run = embedRun = { parent, host: proc, put, unhook, proc: null, sock: null, pipe: '\\\\.\\pipe\\kijkdoos-mpv-' + token };
   function send(cmd) { try { if (run.sock && !run.sock.destroyed) run.sock.write(JSON.stringify({ command: cmd }) + '\n'); } catch {} }
   run.send = send;
-  host.webContents.on('before-input-event', (ev, input) => {
-    if (input.type !== 'keyDown') return;
-    ev.preventDefault();
-    if (input.key === 'F11') { parent.setFullScreen(!parent.isFullScreen()); return; }
-    const k = mpvKey(input); if (k) send(['keypress', k]);
-  });
   run.connect = (tries = 40) => {
     if (embedRun !== run) return;
     const sock = net.connect(run.pipe);
     let buf = '';
-    sock.on('connect', () => { run.sock = sock; fsState(); });
+    sock.on('connect', () => { run.sock = sock; fsState(); put('focus'); setTimeout(() => put('focus'), 1000); });
     sock.on('data', d => {
       buf += d.toString('utf8'); let i;
       while ((i = buf.indexOf('\n')) >= 0) {
@@ -178,9 +212,15 @@ function startEmbed(parent, token) {
     });
     sock.on('error', () => { if (!run.sock && tries > 0) setTimeout(() => run.connect(tries - 1), 250); });
   };
-  host.show(); host.focus();
-  const h = host.getNativeWindowHandle();
-  run.wid = (h.length >= 8 ? h.readBigUInt64LE(0) : BigInt(h.readUInt32LE(0))).toString();
+  // wachten tot het hostvenster er is (de eerste keer compileert PowerShell het even)
+  run.wid = await new Promise((resolve, reject) => {
+    let buf = '';
+    const t = setTimeout(() => reject(new Error('hostvenster startte niet')), 20000);
+    proc.stdout.on('data', d => { buf += d; const m = /HWND (\d+)/.exec(buf); if (m) { clearTimeout(t); resolve(m[1]); } });
+    proc.on('error', e => { clearTimeout(t); reject(e); });
+    proc.on('exit', () => { clearTimeout(t); reject(new Error('hostvenster stopte')); });
+  });
+  proc.on('exit', () => { if (embedRun === run && run.proc) { /* hostvenster weg terwijl mpv speelt: mpv sluiten */ killRun(run); } });
   return run;
 }
 app.on('before-quit', () => { killRun(embedRun); });
@@ -283,7 +323,7 @@ end
   let defaults = [];
   if (isMpv) {
     try { fs.mkdirSync(path.dirname(logFile), { recursive: true }); fs.writeFileSync(logFile, ''); } catch {}
-    defaults = ['--log-file=' + logFile, '--slang=nl,nld,dut,nl-NL,nl-BE,en,eng', '--tls-verify=no', '--hls-bitrate=max', '--cache=yes', '--demuxer-max-bytes=256MiB', '--demuxer-readahead-secs=60', ...(o.live ? [] : ['--save-position-on-quit'])];
+    defaults = ['--log-file=' + logFile, '--slang=nl,nld,dut,nl-NL,nl-BE,en,eng', '--tls-verify=no', '--hls-bitrate=max', '--cache=yes', '--demuxer-max-bytes=256MiB', '--demuxer-readahead-secs=60', '--hwdec=auto-safe', ...(o.live ? [] : ['--save-position-on-quit'])];
     // "Van begin af": mpv hervat anders zelf vanaf de bewaarde positie (watch_later)
     if (o.fromStart && !o.live) defaults.push('--resume-playback=no', '--start=0');
   } else if (/^vlc/.test(base)) defaults = ['--sub-language=nl,en', ...(o.live ? [] : [o.fromStart ? '--qt-continue=0' : '--qt-continue=2']), ...(o.fromStart && !o.live ? ['--start-time=0'] : [])];
@@ -313,18 +353,18 @@ end
     } catch {}
     return tracks;
   };
-  const launch = useEmbed => new Promise(resolve => {
+  const launch = async useEmbed => {
     let run = null, args = argv;
     if (useEmbed) {
       try {
-        run = startEmbed(parent, o.token || ('e' + Date.now()));
+        run = await startEmbed(parent, o.token || ('e' + Date.now()));
         args = ['--wid=' + run.wid, '--input-ipc-server=' + run.pipe, '--force-window=yes', '--keep-open=no', '--idle=no', '--d3d11-flip=no',   // flip-model + --wid geeft in nieuwere mpv een zwart beeld met geluid
-          
           '--osc=yes', '--script-opts=osc-layout=bottombar,osc-seekbarstyle=bar,osc-hidetimeout=1500', '--cursor-autohide=1200',
           '--scripts-append=' + embedLua(), ...argv];
       } catch { closeEmbed(); run = null; args = argv; }
     }
     args = [...defaults, ...args];
+    return new Promise(resolve => {
     const t0 = Date.now();
     let settled = false;
     const settle = r => { if (!settled) { settled = true; resolve(r); } };
@@ -349,7 +389,8 @@ end
         }
       });
     } catch (e) { if (run) closeEmbed(); settle({ ok: false, msg: e.message }); }
-  });
+    });
+  };
   return launch(canEmbed);
 });
 

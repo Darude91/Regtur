@@ -2458,9 +2458,7 @@ $('#settings').addEventListener('change', e => {
   if (t.id === 'setOsHash') { state.settings.osHash = t.checked; saveSettings(); }
   if (t.id === 'setWinEmbed') {
     state.settings.ext.winEmbedOn = t.checked; saveSettings();
-    if (window.kdNative && window.kdNative.setEmbedSw) window.kdNative.setEmbedSw(t.checked).then(() => toast(t.checked
-      ? 'Sluit Kijkdoos helemaal af en start opnieuw — dan wordt ingebouwd afspelen geprobeerd (de app tekent dan zonder hardwareversnelling)'
-      : 'Sluit Kijkdoos helemaal af en start opnieuw om terug te gaan naar de normale weergave', 7000)).catch(() => {});
+    toast(t.checked ? 'mpv speelt voortaan af in het Kijkdoos-venster' : 'mpv opent voortaan als los venster', 3000);
   }
   if (t.id === 'setProxy') { state.settings.proxy = t.value.trim(); saveSettings(); reloadSoon(); }
   if (t.name === 'stype') document.querySelectorAll('#subForm [data-for]').forEach(d => (d.hidden = d.dataset.for !== t.value));
