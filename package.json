@@ -1,7 +1,7 @@
 {
-  "name": "kijkdoos",
+  "name": "kinox",
   "version": "2.2.0",
-  "description": "Kijkdoos IPTV — gratis films, series en live tv + eigen abonnementen (Android, Windows, web)",
+  "description": "KinoX IPTV — gratis films, series en live tv + eigen abonnementen (Android, Windows, web)",
   "author": "Regtur",
   "license": "MIT",
   "main": "electron/main.js",
@@ -25,7 +25,7 @@
   },
   "build": {
     "appId": "nl.regtur.kijkdoos",
-    "productName": "Kijkdoos",
+    "productName": "KinoX",
     "files": [
       "www/**",
       "electron/**",
@@ -54,10 +54,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Kijkdoos-Setup-${version}.exe"
+      "artifactName": "KinoX-Setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "Kijkdoos-Portable-${version}.exe"
+      "artifactName": "KinoX-Portable-${version}.exe"
     }
   }
 }

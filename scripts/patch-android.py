@@ -78,7 +78,7 @@ s = manifest.read_text(encoding='utf8')
 if 'xmlns:tools' not in s:
     s = s.replace('xmlns:android="http://schemas.android.com/apk/res/android"',
                   'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"', 1)
-if 'overrideLibrary' not in s:   # oudere toestellen: de app blijft installeerbaar; lukt libmpv daar niet, dan valt Kijkdoos terug
+if 'overrideLibrary' not in s:   # oudere toestellen: de app blijft installeerbaar; lukt libmpv daar niet, dan valt KinoX terug
     s = re.sub(r'(\n\s*)<application', r'\n    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />\1<application', s, count=1)
 if 'MpvActivity' not in s:
     act = ('        <activity android:name="' + app_id + '.MpvActivity" android:exported="false" '
@@ -114,7 +114,7 @@ for d, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xx
 
 # TV-banner: donkere achtergrond met het icoon in het midden
 dr = res / 'drawable'; dr.mkdir(parents=True, exist_ok=True)
-subprocess.run(['convert', '-size', '320x180', 'xc:#0b0d14', '(', str(icon), '-resize', '128x128', ')',
+subprocess.run(['convert', '-size', '320x180', 'xc:#07080f', '(', str(icon), '-resize', '128x128', ')',
                 '-gravity', 'center', '-composite', str(dr / 'banner.png')], check=True)
 # Externe-speler-plugin (Java) in het pakket van de app zetten
 src = pathlib.Path(__file__).parent / 'android'

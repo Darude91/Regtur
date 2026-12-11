@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kijkdoos web-server + CORS-proxy (bijv. voor op de Raspberry Pi).
+"""KinoX web-server + CORS-proxy (bijv. voor op de Raspberry Pi).
 
 Start:  python3 proxy.py [poort]      (standaard 8090)
 Open:   http://<ip-van-pi>:8090/       -> de app
@@ -34,7 +34,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if not url.startswith(('http://', 'https://')):
             self.send_error(400, 'url ontbreekt'); return
         hdrs = {k: self.headers[k] for k in PASS_HEADERS if self.headers.get(k)}
-        hdrs.setdefault('User-Agent', 'Mozilla/5.0 Kijkdoos')
+        hdrs.setdefault('User-Agent', 'Mozilla/5.0 KinoX')
         try:
             r = urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=20, context=CTX)
         except urllib.error.HTTPError as e:
@@ -59,5 +59,5 @@ class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True; allow_reuse_address = True
 
 if __name__ == '__main__':
-    print(f'Kijkdoos draait op http://0.0.0.0:{PORT}/  (proxy: /proxy?url=)')
+    print(f'KinoX draait op http://0.0.0.0:{PORT}/  (proxy: /proxy?url=)')
     S(('0.0.0.0', PORT), H).serve_forever()

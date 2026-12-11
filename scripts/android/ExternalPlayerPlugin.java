@@ -217,7 +217,7 @@ public class ExternalPlayerPlugin extends Plugin {
                     c = (HttpURLConnection) new URL(cur).openConnection();
                     c.setInstanceFollowRedirects(false);
                     c.setConnectTimeout(20000); c.setReadTimeout(30000);
-                    c.setRequestProperty("User-Agent", "Kijkdoos/1.2");
+                    c.setRequestProperty("User-Agent", "KinoX/1.2");
                     if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
                     int code = c.getResponseCode();
                     if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {

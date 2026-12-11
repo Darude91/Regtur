@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d14">
-<title>Kijkdoos</title>
+<meta name="theme-color" content="#07080f">
+<title>KinoX</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="splash"><img src="icons/icon-512.png" alt="Kijkdoos"><div>Kijkdoos</div></div>
+<div id="splash"><img src="icons/icon-512.png" alt="KinoX"><div>KinoX</div></div>
 <header class="topbar">
-  <div class="brand"><img src="icons/icon-192.png" alt=""><span>Kijkdoos</span></div>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><span>KinoX</span></div>
   <nav class="tabs" id="tabs">
     <button data-tab="film" class="active">Films</button>
     <button data-tab="series">Series</button>
@@ -159,9 +159,9 @@
     <input id="setOmdb" placeholder="OMDb API-sleutel" autocomplete="off">
 
     <h3>Ondertitels (OpenSubtitles)</h3>
-    <p class="hint">Heeft een stream zelf geen ondertitels, dan zoekt Kijkdoos Nederlands (anders Engels) bij <a href="https://www.opensubtitles.com/consumers" target="_blank" rel="noopener">opensubtitles.com</a>. Er zit al een standaardsleutel in; vul hier alleen iets in als je een eigen sleutel wilt gebruiken.</p>
+    <p class="hint">Heeft een stream zelf geen ondertitels, dan zoekt KinoX Nederlands (anders Engels) bij <a href="https://www.opensubtitles.com/consumers" target="_blank" rel="noopener">opensubtitles.com</a>. Er zit al een standaardsleutel in; vul hier alleen iets in als je een eigen sleutel wilt gebruiken.</p>
     <input id="setOsKey" placeholder="Eigen OpenSubtitles-sleutel (optioneel)" autocomplete="off">
-    <label class="toggle"><input type="checkbox" id="setOsHash"><span>Ondertitel exact op bestand zoeken<small>Kijkdoos leest 2 × 64 KB van de stream om de ondertitel te vinden die precies bij dit bestand hoort (minder uit de pas). Uit = alleen op titel zoeken.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="setOsHash"><span>Ondertitel exact op bestand zoeken<small>KinoX leest 2 × 64 KB van de stream om de ondertitel te vinden die precies bij dit bestand hoort (minder uit de pas). Uit = alleen op titel zoeken.</small></span></label>
 
     <h3>Gratis bronnen</h3>
     <div id="builtinList"></div>
@@ -190,7 +190,7 @@
     </div>
 
     <h3>Speler</h3>
-    <label class="toggle"><input type="checkbox" id="setExtAlways"><span>Altijd afspelen in de standaardspeler (mpv)<small>mpv zit ingebouwd in de app: Android met mpv-bediening, Android TV met MPVNova-bediening, Windows in het Kijkdoos-venster. Uit = eerst de webspeler; kies per titel via “↗”.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="setExtAlways"><span>Altijd afspelen in de standaardspeler (mpv)<small>mpv zit ingebouwd in de app: Android met mpv-bediening, Android TV met MPVNova-bediening, Windows in het KinoX-venster. Uit = eerst de webspeler; kies per titel via “↗”.</small></span></label>
     <div id="extAndroid">
       <select id="setExtApp" class="sel"></select>
       <input id="setExtPkg" placeholder="Pakketnaam, bijv. org.videolan.vlc" hidden>
@@ -202,11 +202,11 @@
     <div id="extWin">
       <div class="two"><input id="setWinPath" placeholder="C:\Program Files\VideoLAN\VLC\vlc.exe"><button class="btn" id="btnWinBrowse" type="button">Bladeren…</button></div>
       <p class="hint" id="winFound"></p>
-      <label class="toggle"><input type="checkbox" id="setWinEmbed"><span>mpv ingebouwd in het Kijkdoos-venster (experimenteel)<small>Uit = mpv opent als los venster. Aan = mpv opent randloos precies over Kijkdoos heen (zelfde beeld en bediening als losse mpv). Esc of Backspace = terug naar Kijkdoos, F of dubbelklik = volledig scherm.</small></span></label>
+      <label class="toggle"><input type="checkbox" id="setWinEmbed"><span>mpv ingebouwd in het KinoX-venster (experimenteel)<small>Uit = mpv opent als los venster. Aan = mpv opent randloos precies over KinoX heen (zelfde beeld en bediening als losse mpv). Esc of Backspace = terug naar KinoX, F of dubbelklik = volledig scherm.</small></span></label>
       <input id="setWinArgs" placeholder="Extra opties (optioneel), bijv. --fullscreen {url}">
       <p class="hint"><code>{url}</code> en <code>{title}</code> worden ingevuld. Leeg = standaard voor VLC, mpv, MPC en PotPlayer.</p>
     </div>
-    <p class="hint" id="extWeb">In de browser op de computer downloadt Kijkdoos een <code>.m3u</code>-bestand dat opent in je standaard mediaspeler (bijv. VLC). Met de Windows-app start je de speler direct.</p>
+    <p class="hint" id="extWeb">In de browser op de computer downloadt KinoX een <code>.m3u</code>-bestand dat opent in je standaard mediaspeler (bijv. VLC). Met de Windows-app start je de speler direct.</p>
     <button class="btn" id="btnExtTest" type="button">Test externe speler</button>
 
     <h3>Onderhoud</h3>
@@ -214,8 +214,8 @@
     <p class="hint" id="envInfo"></p>
 
     <div class="about">
-      <img src="icons/icon-192.png" alt="Kijkdoos">
-      <div><strong>Kijkdoos</strong><br>Een Regtur-productie<br><a href="https://github.com/Darude91/Regtur" target="_blank" rel="noopener">github.com/Darude91/Regtur</a></div>
+      <img src="icons/icon-192.png" alt="KinoX">
+      <div><strong>KinoX</strong><br>Een Regtur-productie<br><a href="https://github.com/Darude91/Regtur" target="_blank" rel="noopener">github.com/Darude91/Regtur</a></div>
     </div>
   </div>
 </div>

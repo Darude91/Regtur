@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Ingebouwde mpv-speler (libmpv, net als mpv for Android en MPVNova) — speelt in Kijkdoos zelf af.
+ * Ingebouwde mpv-speler (libmpv, net als mpv for Android en MPVNova) — speelt in KinoX zelf af.
  *
  * Telefoon: tikken = bediening, dubbeltik links/rechts = -10/+10 s, midden = pauze.
  * Tv (MPVNova-stijl): OK = pauze + bediening, ◀ ▶ = spoelen (ingedrukt houden = sneller), ▲ ▼ = bediening,
@@ -184,7 +184,7 @@ public class MpvActivity extends Activity implements SurfaceHolder.Callback {
         Mpv.opt("demuxer-max-bytes", tv ? "64MiB" : "160MiB");
         Mpv.opt("demuxer-max-back-bytes", tv ? "16MiB" : "48MiB");
         Mpv.opt("demuxer-readahead-secs", live ? "10" : "40");
-        Mpv.opt("hls-bitrate", "max");                          // hoogste kwaliteit, net als de rest van Kijkdoos
+        Mpv.opt("hls-bitrate", "max");                          // hoogste kwaliteit, net als de rest van KinoX
         Mpv.opt("slang", "nl,nld,dut,nl-NL,nl-BE,en,eng");     // ingebouwd Nederlands spoor, anders Engels
         Mpv.opt("sub-scale-with-window", "yes");
         Mpv.opt("keep-open", "yes");                            // einde = stilstaan op laatste beeld → wij sluiten netjes af

@@ -1,4 +1,4 @@
-/* Kijkdoos — IPTV voor Android, Windows en de browser.
+/* KinoX — IPTV voor Android, Windows en de browser.
  * Bronnen: gratis (iptv-org, Internet Archive, Blender) + eigen abonnementen (Xtream Codes / M3U).
  * Alle series, films en zenders blijven altijd zichtbaar; er wordt niets gecontroleerd, verborgen of samengevoegd.
  */
@@ -88,7 +88,7 @@ const osKeyVal = () => state.settings.osKey || OS_DEFAULT_KEY;
 if (state.settings.langs.length) setTimeout(() => applyIptvLangs(), 0);
 if (!state.settings.tvMode) state.settings.tvMode = 'auto';
 if (!state.settings.tvScale) state.settings.tvScale = 1;
-// mpv is de standaardspeler in de apps, ingebouwd in Kijkdoos zelf (Android: libmpv, tv met MPVNova-bediening; Windows: mpv in het app-venster); de browser-versie houdt de webspeler.
+// mpv is de standaardspeler in de apps, ingebouwd in KinoX zelf (Android: libmpv, tv met MPVNova-bediening; Windows: mpv in het app-venster); de browser-versie houdt de webspeler.
 const MPV_DEFAULT = (ENV.native && !ENV.ios) || /Android/i.test(navigator.userAgent);   // iOS: ingebouwde speler (native HLS/AirPlay)
 state.settings.ext = Object.assign({ always: MPV_DEFAULT, app: MPV_DEFAULT ? 'auto' : 'chooser', pkg: '', winPath: '', winArgs: '' }, state.settings.ext || {});
 if (MPV_DEFAULT && !state.settings.ext.mpvDefault) {   // eenmalig: bestaande installaties ook op mpv zetten
@@ -826,7 +826,7 @@ function scheduleRender() {
   setTimeout(() => { renderPending = false; render(); }, 300);
 }
 
-const COLORS = ['#ff7a1a', '#7a5cff', '#1ac8ff', '#ff4f8b', '#3ccf7a', '#ffb347'];
+const COLORS = ['#22a8ff', '#7a5cff', '#1ac8ff', '#ff4f8b', '#3ccf7a', '#b84fff'];
 function placeholder(title) {
   const n = [...title].reduce((a, c) => a + c.charCodeAt(0), 0);
   const c1 = COLORS[n % COLORS.length], c2 = COLORS[(n + 2) % COLORS.length];
@@ -1706,7 +1706,7 @@ async function osCall(path, body) {
   const key = osKeyVal(); if (!key) throw new Error('geen sleutel');
   const r = await withTimeout(fetch(px(OS_API + path), {
     method: body ? 'POST' : 'GET', cache: 'no-store',
-    headers: { 'Api-Key': key, 'User-Agent': 'Kijkdoos v1.2', Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { 'Api-Key': key, 'User-Agent': 'KinoX v1.2', Accept: 'application/json', 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   }), 15000);
   if (r.status === 406 || r.status === 429) { const e = new Error('limiet'); e.limit = true; throw e; }
@@ -1890,7 +1890,7 @@ function fail(it, url, text) {
 // ---------- Externe speler ----------
 const MPV_PKG = 'is.xyz.mpv', MPVNOVA_PKG = 'app.mpvnova.player', MPV_EMBED = '@mpv';
 const ANDROID_PLAYERS = [
-  ['auto', 'Standaard: ingebouwde mpv (in Kijkdoos zelf)', ''], ['mpv', 'mpv for Android (losse app)', MPV_PKG], ['mpvnova', 'MPVNova (losse app, Android TV)', MPVNOVA_PKG],
+  ['auto', 'Standaard: ingebouwde mpv (in KinoX zelf)', ''], ['mpv', 'mpv for Android (losse app)', MPV_PKG], ['mpvnova', 'MPVNova (losse app, Android TV)', MPVNOVA_PKG],
   ['chooser', 'Vraag elke keer (kiezer)', ''], ['vlc', 'VLC', 'org.videolan.vlc'], ['mx', 'MX Player', 'com.mxtech.videoplayer.ad'],
   ['mxpro', 'MX Player Pro', 'com.mxtech.videoplayer.pro'], ['just', 'Just Player', 'com.brouken.player'],
   ['kodi', 'Kodi', 'org.xbmc.kodi'], ['tivimate', 'TiviMate', 'ar.tvplayer.tv'], ['custom', 'Andere app (pakketnaam)…', ''],
@@ -2163,7 +2163,7 @@ async function openExternal(url, title = '', ctx = null, fromStart = false) {
     if (!plug) return toast('Externe speler niet beschikbaar in deze versie');
     try {
       // Spelers die een afspeellijst begrijpen (MX Player) krijgen alles in één keer; bij de rest
-      // start Kijkdoos de volgende aflevering zodra de speler meldt dat de vorige uit is.
+      // start KinoX de volgende aflevering zodra de speler meldt dat de vorige uit is.
       for (let i = 0; i < list.length;) {
         const live = list.live || (ctx && ctx.it && ctx.it.kind === 'live');
         const start = live || (fromStart && i === 0) ? 0 : getPos(list[i].url);
@@ -2223,7 +2223,7 @@ async function openExternal(url, title = '', ctx = null, fromStart = false) {
     const r = await window.kdNative.openPlayer({ token, path, args: state.settings.ext.winArgs, url: dlExt(url), title, playlist: list.map(x => ({ ...x, url: dlExt(x.url) })), subUrl, subLang, fromStart: !!fromStart, embed: state.settings.ext.winEmbedOn === true, live: !!(list.live || (ctx && ctx.it && ctx.it.kind === 'live')) }).catch(e => ({ ok: false, msg: e.message }));
     if (r.ok && r.path && r.path !== state.settings.ext.winPath) { state.settings.ext.winPath = r.path; saveSettings(); }
     if (!r.ok) toast('Openen mislukt: ' + (r.msg || 'onbekende fout'), 4000);
-    else if (r.embedded) toast('mpv speelt af in Kijkdoos — Esc = terug, F = volledig scherm', 3500);
+    else if (r.embedded) toast('mpv speelt af in KinoX — Esc = terug, F = volledig scherm', 3500);
     else toast('Geopend in ' + extName() + (list.length > 1 ? (list.live ? ' — volgende zender: toets “volgende” in de speler' : ' — volgende afleveringen spelen automatisch') : ''));
     return;
   }
@@ -2458,7 +2458,7 @@ $('#settings').addEventListener('change', e => {
   if (t.id === 'setOsHash') { state.settings.osHash = t.checked; saveSettings(); }
   if (t.id === 'setWinEmbed') {
     state.settings.ext.winEmbedOn = t.checked; saveSettings();
-    toast(t.checked ? 'mpv speelt voortaan af in het Kijkdoos-venster' : 'mpv opent voortaan als los venster', 3000);
+    toast(t.checked ? 'mpv speelt voortaan af in het KinoX-venster' : 'mpv opent voortaan als los venster', 3000);
   }
   if (t.id === 'setProxy') { state.settings.proxy = t.value.trim(); saveSettings(); reloadSoon(); }
   if (t.name === 'stype') document.querySelectorAll('#subForm [data-for]').forEach(d => (d.hidden = d.dataset.for !== t.value));
@@ -2498,7 +2498,7 @@ $('#btnWinBrowse').onclick = async () => {
   if (!window.kdNative) return;
   const p = await window.kdNative.browsePlayer(); if (p) { state.settings.ext.winPath = p; saveSettings(); renderSettings(); }
 };
-$('#btnExtTest').onclick = () => openExternal('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Kijkdoos testbeeld');
+$('#btnExtTest').onclick = () => openExternal('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'KinoX testbeeld');
 $('#btnRecheck').onclick = () => { archiveCache.clear(); IDB.clear('http'); loadAll(); toast('Index wordt opnieuw geladen'); };
 $('#btnCacheClear').onclick = async () => { await Promise.all([IDB.clear('http'), IDB.clear('omdb')]); omdbMem.clear(); toast('Cache geleegd'); };
 let reloadT; function reloadSoon() { clearTimeout(reloadT); reloadT = setTimeout(loadAll, 600); }

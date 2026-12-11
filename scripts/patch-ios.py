@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maakt de door `npx cap add ios` gegenereerde app klaar voor Kijkdoos.
+"""Maakt de door `npx cap add ios` gegenereerde app klaar voor KinoX.
 
 - http-streams toestaan (IPTV-servers zijn vaak http): App Transport Security uit
 - VLC/Infuse-URL-schema's declareren (knop ↗ voor films die de ingebouwde speler niet kan, bijv. MKV)
@@ -18,7 +18,7 @@ with open(plist_path, 'rb') as f:
 pl['NSAppTransportSecurity'] = {'NSAllowsArbitraryLoads': True, 'NSAllowsArbitraryLoadsInWebContent': True, 'NSAllowsLocalNetworking': True}
 pl['LSApplicationQueriesSchemes'] = sorted(set(pl.get('LSApplicationQueriesSchemes', [])) | {'vlc-x-callback', 'vlc', 'infuse'})
 pl['UIBackgroundModes'] = sorted(set(pl.get('UIBackgroundModes', [])) | {'audio'})
-pl['NSLocalNetworkUsageDescription'] = 'Kijkdoos verbindt met je IPTV-server en apparaten in je netwerk.'
+pl['NSLocalNetworkUsageDescription'] = 'KinoX verbindt met je IPTV-server en apparaten in je netwerk.'
 with open(plist_path, 'wb') as f:
     plistlib.dump(pl, f)
 

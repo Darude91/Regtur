@@ -9,8 +9,8 @@ const net = require('net');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-// Ingebouwde mpv: mpv tekent in een apart, door Kijkdoos aangestuurd (niet-Chromium) hostvenster, zodat Kijkdoos gewoon
-// met hardwareversnelling kan blijven tekenen. De oude methode (hardwareversnelling van Kijkdoos uitzetten via een vlag)
+// Ingebouwde mpv: mpv tekent in een apart, door KinoX aangestuurd (niet-Chromium) hostvenster, zodat KinoX gewoon
+// met hardwareversnelling kan blijven tekenen. De oude methode (hardwareversnelling van KinoX uitzetten via een vlag)
 // is niet meer nodig: een eventuele oude vlag wordt hier opgeruimd.
 const embedSwFlag = () => path.join(app.getPath('userData'), 'embed-sw.flag');
 try { fs.rmSync(embedSwFlag(), { force: true }); } catch {}
@@ -19,7 +19,7 @@ ipcMain.handle('kd:embedSw', () => ({ ok: true }));
 function createWindow() {
   const win = new BrowserWindow({
     width: 1360, height: 840, minWidth: 420, minHeight: 500,
-    backgroundColor: '#0b0d14', autoHideMenuBar: true, title: 'Kijkdoos',
+    backgroundColor: '#07080f', autoHideMenuBar: true, title: 'KinoX',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: {
       webSecurity: false, allowRunningInsecureContent: true, contextIsolation: true,
@@ -72,7 +72,7 @@ function splitArgs(s) {
 }
 
 function writePlaylist(items) {
-  const dir = path.join(os.tmpdir(), 'kijkdoos');
+  const dir = path.join(os.tmpdir(), 'kinox');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `lijst-${Date.now()}.m3u`);
   const clean = t => String(t || '').replace(/[\r\n]+/g, ' ');
@@ -80,11 +80,11 @@ function writePlaylist(items) {
   return file;
 }
 function cleanTemp() {
-  const dir = path.join(os.tmpdir(), 'kijkdoos');
+  const dir = path.join(os.tmpdir(), 'kinox');
   try { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (Date.now() - fs.statSync(p).mtimeMs > 12 * 3600e3) fs.unlinkSync(p); } } catch {}
 }
 
-// ---------- Ingebouwde mpv: mpv tekent in een venster dat precies over Kijkdoos ligt (--wid) ----------
+// ---------- Ingebouwde mpv: mpv tekent in een venster dat precies over KinoX ligt (--wid) ----------
 // Het hostvenster is eigendom van het hoofdvenster: het beweegt, schaalt, minimaliseert en gaat volledig scherm mee,
 // zodat mpv voelt als de speler van de app zelf. Toetsen gaan via mpv's IPC-pijp naar mpv; Esc/Backspace = terug.
 let embedRun = null;
@@ -103,7 +103,7 @@ function mpvKey(input) {
   return k;
 }
 function embedLua() {
-  const lua = path.join(os.tmpdir(), 'kijkdoos', 'kd-embed.lua'); fs.mkdirSync(path.dirname(lua), { recursive: true });
+  const lua = path.join(os.tmpdir(), 'kinox', 'kd-embed.lua'); fs.mkdirSync(path.dirname(lua), { recursive: true });
   fs.writeFileSync(lua, [
     'local function back() mp.command("quit") end',
     'mp.add_forced_key_binding("ESC", "kd-esc", function() if mp.get_property_bool("fullscreen") then mp.set_property_bool("fullscreen", false) else back() end end)',
@@ -113,7 +113,7 @@ function embedLua() {
     'local shown = false',
     'mp.register_event("file-loaded", function()',
     '  if shown then return end; shown = true',
-    '  mp.osd_message("Esc of Backspace = terug naar Kijkdoos   ·   F = volledig scherm", 4)',
+    '  mp.osd_message("Esc of Backspace = terug naar KinoX   ·   F = volledig scherm", 4)',
     'end)', ''].join('\n'));
   return lua;
 }
@@ -126,9 +126,9 @@ function closeEmbed() {
   try { setTimeout(() => { try { r.host.kill(); } catch {} }, 300); } catch {}
   try { if (!r.parent.isDestroyed()) { r.parent.focus(); r.parent.webContents.focus(); } } catch {}
 }
-// "Ingebouwd": mpv draait als gewoon (los) venster, maar randloos en precies over het Kijkdoos-venster. Zo ziet het
+// "Ingebouwd": mpv draait als gewoon (los) venster, maar randloos en precies over het KinoX-venster. Zo ziet het
 // beeld en de bediening (voortgangsbalk, spoelen, pauzeren) er hetzelfde uit als in losse mpv, en blijft de
-// hardwareversnelling van mpv en van Kijkdoos aan. Sluit mpv, dan is Kijkdoos weer zichtbaar.
+// hardwareversnelling van mpv en van KinoX aan. Sluit mpv, dan is KinoX weer zichtbaar.
 async function startEmbed(parent, token) {
   if (embedRun) { killRun(embedRun); closeEmbed(); }
   const b = screen.dipToScreenRect(parent, parent.getContentBounds());   // Electron werkt in DIP, mpv in echte pixels
@@ -177,7 +177,7 @@ ipcMain.handle('kd:openPlayer', async (evt, o) => {
       // OpenSubtitles als terugval: een klein Lua-script kijkt 30 s na het starten of er een Nederlands spoor is en voegt anders de OpenSubtitles-ondertitel toe
       // (--sub-file zou altijd voorrang krijgen op ingebouwde sporen)
       try {
-        const lua = path.join(os.tmpdir(), 'kijkdoos', 'kd-sub.lua'); fs.mkdirSync(path.dirname(lua), { recursive: true });
+        const lua = path.join(os.tmpdir(), 'kinox', 'kd-sub.lua'); fs.mkdirSync(path.dirname(lua), { recursive: true });
         fs.writeFileSync(lua, [
           'local url = os.getenv("KD_SUB_URL")', 'local lang = os.getenv("KD_SUB_LANG") or "nl"',
           'local function dutch(t)', '  local s = ((t.lang or "") .. " " .. (t.title or "")):lower()',
@@ -194,7 +194,7 @@ ipcMain.handle('kd:openPlayer', async (evt, o) => {
     }
     else if (/^vlc/.test(base)) {
       try {
-        const r = await fetch(o.subUrl); if (r.ok) { const f = path.join(os.tmpdir(), 'kijkdoos', 'sub-' + Date.now() + '.srt'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); argv.unshift('--sub-file=' + f); }
+        const r = await fetch(o.subUrl); if (r.ok) { const f = path.join(os.tmpdir(), 'kinox', 'sub-' + Date.now() + '.srt'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); argv.unshift('--sub-file=' + f); }
       } catch {}
     }
   }
@@ -202,7 +202,7 @@ ipcMain.handle('kd:openPlayer', async (evt, o) => {
   let trackFile = null;
   if (/^mpv/.test(base) && !o.live && o.token) {
     try {
-      const dir = path.join(os.tmpdir(), 'kijkdoos'); fs.mkdirSync(dir, { recursive: true });
+      const dir = path.join(os.tmpdir(), 'kinox'); fs.mkdirSync(dir, { recursive: true });
       const lua = path.join(dir, 'kd-track.lua'); trackFile = path.join(dir, 'track-' + o.token + '.tsv');
       fs.writeFileSync(lua, String.raw`local file = os.getenv("KD_TRACK_FILE")
 if file and file ~= "" then
@@ -234,9 +234,9 @@ end
   // Hervatten + ondertitels: mpv bewaart zelf je positie; VLC vragen we dat ook te doen. NL-ondertitel (ook ingebouwde sporen), anders EN.
   const isMpv = /^mpv/.test(base);
   const parent = BrowserWindow.fromWebContents(evt.sender);
-  // Ingebouwd afspelen: mpv in het Kijkdoos-venster (niet voor mpv.net, dat --wid niet zo ondersteunt)
+  // Ingebouwd afspelen: mpv in het KinoX-venster (niet voor mpv.net, dat --wid niet zo ondersteunt)
   const canEmbed = o.embed === true && /^mpv(\.exe|\.com)?$/.test(base) && !!parent && process.platform === 'win32';
-  const logFile = path.join(os.tmpdir(), 'kijkdoos', 'mpv.log');
+  const logFile = path.join(os.tmpdir(), 'kinox', 'mpv.log');
   let defaults = [];
   if (isMpv) {
     try { fs.mkdirSync(path.dirname(logFile), { recursive: true }); fs.writeFileSync(logFile, ''); } catch {}
