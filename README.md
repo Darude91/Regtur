@@ -5,6 +5,11 @@ Alles blijft zichtbaar: er wordt niets gecontroleerd, verborgen of samengevoegd 
 
 **Downloads (Android .apk / Windows .exe):** [Releases → latest](https://github.com/Darude91/Regtur/releases/latest)
 
+## v2.5.2 — altijd de echte mpv-app
+- **"Standaard" = de echte app, op elk Android-toestel:** tv → **MPVNova**, telefoon → **mpv for Android** (`is.xyz.mpv`). Niet meer de eigen ingebouwde speler van KinoX, die er anders uitzag.
+- **Ontbreekt de app?** KinoX biedt aan hem te installeren (MPVNova rechtstreeks van GitHub, mpv for Android via de Play Store). Alleen na "Annuleren" gebruikt hij voorlopig de ingebouwde mpv.
+- **Zien welke speler er gebruikt wordt:** bij het starten staat even "Openen in MPVNova…" (of "mpv for Android…") in beeld, en ⚙ → Externe speler toont of beide apps geïnstalleerd zijn en waarin KinoX nu afspeelt.
+
 ## v2.5.1 — controleronde
 - **Opslag-hang verholpen:** een afgebroken cache-/downloadopdracht (bijv. opslag vol) liet de app eeuwig wachten; die meldt nu een fout en gaat door. Een mislukte start van de lokale opslag wordt bij de volgende keer opnieuw geprobeerd.
 - **Service worker:** één ontbrekend bestand laat de offline-installatie niet meer mislukken; alleen complete (200) antwoorden worden bewaard.

@@ -1963,7 +1963,7 @@ function fail(it, url, text) {
 // ---------- Externe speler ----------
 const MPV_PKG = 'is.xyz.mpv', MPVNOVA_PKG = 'app.mpvnova.player', MPV_EMBED = '@mpv';
 const ANDROID_PLAYERS = [
-  ['auto', 'Standaard: MPVNova op tv, ingebouwde mpv op telefoon', ''], ['mpv', 'mpv for Android (losse app)', MPV_PKG], ['mpvnova', 'MPVNova (losse app, Android TV)', MPVNOVA_PKG],
+  ['auto', 'Standaard: de echte mpv-app (tv: MPVNova, telefoon: mpv for Android)', ''], ['mpv', 'mpv for Android (losse app)', MPV_PKG], ['mpvnova', 'MPVNova (losse app, Android TV)', MPVNOVA_PKG],
   ['chooser', 'Vraag elke keer (kiezer)', ''], ['vlc', 'VLC', 'org.videolan.vlc'], ['mx', 'MX Player', 'com.mxtech.videoplayer.ad'],
   ['mxpro', 'MX Player Pro', 'com.mxtech.videoplayer.pro'], ['just', 'Just Player', 'com.brouken.player'],
   ['kodi', 'Kodi', 'org.xbmc.kodi'], ['tivimate', 'TiviMate', 'ar.tvplayer.tv'], ['custom', 'Andere app (pakketnaam)…', ''],
@@ -1988,7 +1988,9 @@ function androidPkg() {
   if (e.app === 'auto') {
     // Op tv is de echte MPVNova de standaardspeler (KinoX biedt aan hem te installeren als hij ontbreekt);
     // alleen na "nee" op dat aanbod gebruikt de tv de ingebouwde mpv.
-    if (onTV() && (!devInfo || devInfo.mpvnova || !LS.get('novaNo', 0))) return MPVNOVA_PKG;
+    // Telefoon: de echte "mpv for Android". Alleen na "nee" op het installatie-aanbod valt hij terug op de ingebouwde mpv.
+    const tv = onTV(), want = tv ? MPVNOVA_PKG : MPV_PKG;
+    if (!devInfo || (tv ? devInfo.mpvnova : devInfo.mpv) || !LS.get('realNo', 0)) return want;
     // ingebouwde mpv (libmpv in de app; op tv met MPVNova-achtige bediening). Zit die niet in deze build of
     // lukte hij eerder niet op dit toestel: de losse apps — tv: MPVNova (of mpv als alleen die er is), telefoon: mpv
     if (embedOK()) return MPV_EMBED;
@@ -2001,7 +2003,7 @@ function extName() {
   const e = state.settings.ext, m = extMode();
   if (m === 'ios') return e.iosApp === 'infuse' ? 'Infuse' : 'VLC';
   if (m === 'android') {
-    if (e.app === 'auto') { const p = androidPkg(); return p === MPV_EMBED ? 'mpv (ingebouwd)' : p === MPVNOVA_PKG ? 'MPVNova' : 'mpv'; }
+    if (e.app === 'auto') { const p = androidPkg(); return p === MPV_EMBED ? 'mpv (ingebouwd)' : p === MPVNOVA_PKG ? 'MPVNova' : 'mpv for Android'; }
     return e.app === 'custom' ? (e.pkg || 'externe app') : e.app === 'chooser' ? 'externe app' : (ANDROID_PLAYERS.find(p => p[0] === e.app) || [, 'externe app'])[1];
   }
   if (m === 'windows') return e.winPath ? e.winPath.split(/[\\/]/).pop().replace(/\.exe$/i, '').replace(/^vlc$/i, 'VLC') : 'externe speler';
@@ -2223,7 +2225,7 @@ async function installNova() {
   if (!plug || !plug.installNova) { toast('Installeren kan alleen in de Android-app (versie met deze functie)', 5000); return; }
   toast('MPVNova wordt gedownload van GitHub… (±30 MB, even geduld)', 10000);
   try {
-    await plug.installNova(); LS.set('novaNo', 0);
+    await plug.installNova(); LS.set('realNo', 0);
     toast('Rond de installatie af en kom daarna terug naar KinoX: films en live tv openen dan in MPVNova', 10000);
   } catch (e) { toast((e && e.message) || 'MPVNova installeren mislukt', 9000); }
 }
@@ -2247,6 +2249,7 @@ async function openExternal(url, title = '', ctx = null, fromStart = false) {
     await refreshDevInfo();
     const pkg = androidPkg(), plug = extPlugin();
     if (!plug) return toast('Externe speler niet beschikbaar in deze versie');
+    if (pkg !== MPV_EMBED) toast('Openen in ' + extName() + '…', 1800);
     try {
       // Spelers die een afspeellijst begrijpen (MX Player) krijgen alles in één keer; bij de rest
       // start KinoX de volgende aflevering zodra de speler meldt dat de vorige uit is.
@@ -2279,10 +2282,10 @@ async function openExternal(url, title = '', ctx = null, fromStart = false) {
         if (devInfo) devInfo.mpvEmbedded = false;
         toast('Ingebouwde mpv niet beschikbaar — losse mpv-app of webspeler', 4000);
         play(url, title, ctx && ctx.it, ctx && ctx.eps, ctx && (ctx.cur || url), ctx && ctx.zap, fromStart);
-      } else if (pkg === MPVNOVA_PKG && code === 'NOT_INSTALLED') {
-        const auto = state.settings.ext.app === 'auto', fb = auto && embedOK();
-        if (confirm('MPVNova (de speler voor Android TV) staat nog niet op dit toestel.\n\nOK = nu downloaden en installeren (±30 MB, rond daarna de installatie af).\nAnnuleren = ' + (fb ? 'voorlopig de ingebouwde mpv gebruiken.' : 'nu afspelen met de webspeler.'))) { await installNova(); return; }
-        if (fb) { LS.set('novaNo', 1); return openExternal(url, title, ctx, fromStart); }
+      } else if ((pkg === MPVNOVA_PKG || pkg === MPV_PKG) && code === 'NOT_INSTALLED') {
+        const nova = pkg === MPVNOVA_PKG, auto = state.settings.ext.app === 'auto', fb = auto && embedOK();
+        if (confirm((nova ? 'MPVNova (de speler voor Android TV)' : 'mpv for Android') + ' staat nog niet op dit toestel.\n\nOK = ' + (nova ? 'nu downloaden en installeren (±30 MB, rond daarna de installatie af).' : 'de Play Store openen om hem te installeren.') + '\nAnnuleren = ' + (fb ? 'voorlopig de ingebouwde mpv gebruiken.' : 'nu afspelen met de webspeler.'))) { if (nova) await installNova(); else plug.openStore({ package: pkg }).catch(() => {}); return; }
+        if (fb) { LS.set('realNo', 1); return openExternal(url, title, ctx, fromStart); }
         play(url, title, ctx && ctx.it, ctx && ctx.eps, ctx && (ctx.cur || url), ctx && ctx.zap, fromStart);
       } else if (pkg && code === 'NOT_INSTALLED') {
         const where = pkg === MPVNOVA_PKG ? 'de downloadpagina op GitHub' : 'de Play Store';
@@ -2509,6 +2512,12 @@ function renderSettings() {
   $('#extAndroid').hidden = m !== 'android'; $('#extWin').hidden = m !== 'windows'; $('#extWeb').hidden = m !== 'web'; $('#extIos').hidden = m !== 'ios'; $('#setIosApp').value = e.iosApp || 'vlc';
   $('#setExtApp').innerHTML = ANDROID_PLAYERS.map(([id, n]) => `<option value="${id}" ${e.app === id ? 'selected' : ''}>${esc(n)}</option>`).join('');
   $('#btnNova').hidden = !(ENV.cap && extMode() === 'android');
+  if (ENV.cap && extMode() === 'android') refreshDevInfo().then(d => {
+    const el = $('#extStatus'); if (!el || !d) return;
+    const ok = v => v ? '✔ geïnstalleerd' : '✘ niet geïnstalleerd';
+    el.hidden = false;
+    el.textContent = `Dit toestel: ${d.tv ? 'tv' : 'telefoon'} · MPVNova ${ok(d.mpvnova)} · mpv for Android ${ok(d.mpv)} · KinoX speelt nu af in: ${extName()}${androidPkg() === MPV_EMBED ? ' (niet de losse app)' : ''}`;
+  });
   $('#setExtPkg').hidden = e.app !== 'custom'; $('#setExtPkg').value = e.pkg || '';
   $('#setWinPath').value = e.winPath || ''; $('#setWinArgs').value = e.winArgs || ''; $('#setOsHash').checked = state.settings.osHash !== false;
   if (m === 'windows' && window.kdNative) window.kdNative.detectPlayers().then(list => {
@@ -2586,7 +2595,7 @@ $('#btnWinBrowse').onclick = async () => {
   const p = await window.kdNative.browsePlayer(); if (p) { state.settings.ext.winPath = p; saveSettings(); renderSettings(); }
 };
 $('#btnExtTest').onclick = () => openExternal('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'KinoX testbeeld');
-$('#btnNova').onclick = () => { LS.set('novaNo', 0); installNova(); };
+$('#btnNova').onclick = () => { LS.set('realNo', 0); installNova(); };
 $('#btnRecheck').onclick = () => { archiveCache.clear(); IDB.clear('http'); loadAll(); toast('Index wordt opnieuw geladen'); };
 let reloadT; function reloadSoon() { clearTimeout(reloadT); reloadT = setTimeout(loadAll, 600); }
 
