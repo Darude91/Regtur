@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 
 import androidx.activity.result.ActivityResult;
 
@@ -18,7 +20,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import androidx.core.content.FileProvider;
 
+import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -360,6 +364,68 @@ public class ExternalPlayerPlugin extends Plugin {
                     && !getContext().getPackageManager().hasSystemFeature("android.hardware.touchscreen");
         } catch (Exception ignored) { }
         return tv;
+    }
+
+    /** MPVNova (de echte Android-TV-speler, MIT-licentie) van GitHub halen en de installatie laten starten. */
+    @PluginMethod
+    public void installNova(final PluginCall call) {
+        final android.content.Context ctx = getContext();
+        new Thread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
+                    Intent st = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName()));
+                    st.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(st);
+                    call.reject("Zet bij KinoX “Onbekende apps installeren” aan en kies daarna nogmaals Installeren.", "NEED_PERMISSION");
+                    return;
+                }
+                JSONArray assets = new JSONObject(httpText("https://api.github.com/repos/Laskco/mpvNova/releases/latest")).getJSONArray("assets");
+                String best = null, alt = null, any = null;
+                for (int k = 0; k < assets.length(); k++) {
+                    JSONObject a = assets.getJSONObject(k);
+                    String n = a.optString("name", "").toLowerCase(java.util.Locale.ROOT), u = a.optString("browser_download_url", "");
+                    if (!n.endsWith(".apk") || u.isEmpty()) continue;
+                    if (any == null) any = u;
+                    if (n.contains("universal")) { if (n.contains("api29")) { if (alt == null) alt = u; } else { best = u; break; } }
+                }
+                if (best == null) best = alt != null ? alt : any;
+                if (best == null) throw new Exception("geen APK in de nieuwste release gevonden");
+                File out = new File(ctx.getCacheDir(), "mpvnova.apk");
+                downloadTo(best, out);
+                Uri u = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", out);
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(u, "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                call.resolve();
+            } catch (Throwable e) {
+                call.reject("MPVNova installeren mislukt: " + e.getMessage(), "INSTALL_FAILED");
+            }
+        }, "kx-install-nova").start();
+    }
+
+    private static HttpURLConnection openGet(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+        c.setRequestProperty("User-Agent", "KinoX");
+        c.setRequestProperty("Accept", "application/vnd.github+json, */*");
+        if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode());
+        return c;
+    }
+    private static String httpText(String url) throws Exception {
+        HttpURLConnection c = openGet(url);
+        try (InputStream in = c.getInputStream()) {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toString("UTF-8");
+        } finally { c.disconnect(); }
+    }
+    private static void downloadTo(String url, File out) throws Exception {
+        HttpURLConnection c = openGet(url);
+        try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
+            byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+        } finally { c.disconnect(); }
     }
 
     @PluginMethod

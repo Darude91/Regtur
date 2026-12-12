@@ -26,6 +26,8 @@ def add_feature(s, name):
     tag = f'    <uses-feature android:name="{name}" android:required="false" />\n'
     return re.sub(r'(\n\s*)<application', '\n' + tag.rstrip('\n') + r'\1<application', s, count=1)
 
+if 'REQUEST_INSTALL_PACKAGES' not in s:   # MPVNova vanuit KinoX zelf kunnen installeren (alleen met jouw toestemming per toestel)
+    s = re.sub(r'(\n\s*)<application', '\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />' + r'\1<application', s, count=1)
 s = add_feature(s, 'android.software.leanback')
 s = add_feature(s, 'android.hardware.touchscreen')
 

@@ -280,7 +280,10 @@ public class MpvActivity extends Activity implements SurfaceHolder.Callback {
             if (s.startsWith("nl") || s.contains("nld") || s.contains("dut") || s.contains("nederland") || s.contains("vlaams") || s.contains("flemish")) return;
         }
         if (any && !dutch) return;
-        Mpv.cmd("sub-add", subUrl, "select", dutch ? "Nederlands (OpenSubtitles)" : "English (OpenSubtitles)", dutch ? "nl" : "en");
+        // sub-add met een http-adres is een blokkerende opdracht (mpv downloadt de ondertitel eerst): nooit op de hoofdthread,
+        // anders staat de hele speler tot 30 s vast zodra een ondertitel laadt.
+        final String su = subUrl, name = dutch ? "Nederlands (OpenSubtitles)" : "English (OpenSubtitles)", lang = dutch ? "nl" : "en";
+        new Thread(() -> Mpv.cmd("sub-add", su, "select", name, lang), "kx-subadd").start();
     }
 
     // ------------------------------------------------------------------ afsluiten

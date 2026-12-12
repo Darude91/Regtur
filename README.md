@@ -5,6 +5,11 @@ Alles blijft zichtbaar: er wordt niets gecontroleerd, verborgen of samengevoegd 
 
 **Downloads (Android .apk / Windows .exe):** [Releases → latest](https://github.com/Darude91/Regtur/releases/latest)
 
+## v2.5.0 — echte MPVNova op Android TV
+- **Op Android TV is MPVNova nu de standaardspeler** (de echte app, MIT-licentie, `app.mpvnova.player`), met zijn eigen tv-bediening. Films, series en live tv openen daarin en KinoX onthoudt waar je gebleven bent.
+- **Staat MPVNova er nog niet op?** KinoX vraagt of hij hem mag downloaden en installeren (GitHub, ±30 MB). Android vraagt daarbij eenmalig om "Onbekende apps installeren" voor KinoX toe te staan. Zeg je nee, dan gebruikt de tv voorlopig de ingebouwde mpv. ⚙ → Externe speler → "MPVNova installeren / bijwerken" doet het later alsnog.
+- **Ingebouwde mpv hing bij ondertitels:** het toevoegen van een ondertitel (die mpv eerst downloadt) blokkeerde de hele speler tot 30 s. Dat loopt nu op de achtergrond.
+
 ## v2.4.0 — nieuw
 - **Mijn lijst** (☆ op de detailpagina) voor films en series, en **Favoriete zenders** voor live tv: staan als eerste rij onder "Verder kijken".
 - **🎲 Verras me** naast "Bekijken" in de uitgelichte titel: opent een willekeurige titel uit dit tabblad.
