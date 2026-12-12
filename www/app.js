@@ -226,11 +226,11 @@ const IDB = (() => {
   const open = () => p || (p = new Promise((res, rej) => {
     const r = indexedDB.open('kijkdoos', 2);
     r.onupgradeneeded = () => ['http', 'avail', 'omdb', 'dl'].forEach(n => r.result.objectStoreNames.contains(n) || r.result.createObjectStore(n));
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => res(r.result); r.onerror = () => { p = null; rej(r.error); }; r.onblocked = () => { p = null; rej(new Error('idb geblokkeerd')); };
   }));
   const run = async (store, mode, fn) => {
     const db = await open();
-    return new Promise((res, rej) => { const t = db.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); });
+    return new Promise((res, rej) => { const t = db.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('idb afgebroken')); });   // onabort: o.a. opslag vol — anders blijft de belofte eeuwig hangen
   };
   return {
     get: (st, k) => run(st, 'readonly', o => o.get(k)).catch(() => undefined),
@@ -1624,7 +1624,7 @@ class CapLoader {
 }
 /** HLS via hls.js. Zwaar afgestemd op tv's met weinig geheugen. onFatal(d) beslist wat er bij een fatale fout gebeurt. */
 function startHlsJs(url, v, it, onFatal, plainXhr) {
-  const live = !!(it && (it.kind === 'live' || it.kind === 'catchup')), tvish = ENV.cap && onTV();
+  const tvish = ENV.cap && onTV();
   const useCap = ENV.cap && !plainXhr && !!capHttp();
   hls = new Hls({
     enableWorker: true, lowLatencyMode: !!(it && it.kind === 'live'), startLevel: -1, capLevelToPlayerSize: false, abrEwmaDefaultEstimate: 50e6,

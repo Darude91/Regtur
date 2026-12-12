@@ -5,7 +5,6 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { spawn } = require('child_process');
-const net = require('net');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // Instellingen/geschiedenis staan in de oude gebruikersmap (van vóór de naam KinoX): zo blijven ze behouden
@@ -90,20 +89,6 @@ function cleanTemp() {
 // Het hostvenster is eigendom van het hoofdvenster: het beweegt, schaalt, minimaliseert en gaat volledig scherm mee,
 // zodat mpv voelt als de speler van de app zelf. Toetsen gaan via mpv's IPC-pijp naar mpv; Esc/Backspace = terug.
 let embedRun = null;
-const MPV_KEYS = {
-  ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', ArrowUp: 'UP', ArrowDown: 'DOWN', ' ': 'SPACE', Enter: 'ENTER', Escape: 'ESC',
-  Backspace: 'BS', Tab: 'TAB', PageUp: 'PGUP', PageDown: 'PGDWN', Home: 'HOME', End: 'END', Delete: 'DEL', Insert: 'INS',
-  MediaPlayPause: 'PLAYPAUSE', MediaTrackNext: 'NEXT', MediaTrackPrevious: 'PREV', MediaStop: 'STOP',
-  AudioVolumeUp: 'VOLUME_UP', AudioVolumeDown: 'VOLUME_DOWN', AudioVolumeMute: 'MUTE',
-};
-function mpvKey(input) {
-  let k = MPV_KEYS[input.key] || (/^F\d{1,2}$/.test(input.key) ? input.key : input.key && input.key.length === 1 ? input.key : null);
-  if (!k) return null;
-  if (input.shift && k.length > 1) k = 'Shift+' + k;
-  if (input.alt) k = 'Alt+' + k;
-  if (input.control) k = 'Ctrl+' + k;
-  return k;
-}
 function embedLua() {
   const lua = path.join(os.tmpdir(), 'kinox', 'kd-embed.lua'); fs.mkdirSync(path.dirname(lua), { recursive: true });
   fs.writeFileSync(lua, [

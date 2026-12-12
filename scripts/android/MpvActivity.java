@@ -122,6 +122,7 @@ public class MpvActivity extends Activity implements SurfaceHolder.Callback {
     private String url, title, subUrl, subLang;
     private long startMs;
     private boolean tv, live;
+    private volatile Thread subThread;
     private boolean created, loaded, sawBusy, started, finished, subChecked, surfaceAttached, touchSeeking;
     private long openedAt, loadedAt, startedAt, lastInput;
     private double pos = -1, dur = -1;
@@ -283,7 +284,9 @@ public class MpvActivity extends Activity implements SurfaceHolder.Callback {
         // sub-add met een http-adres is een blokkerende opdracht (mpv downloadt de ondertitel eerst): nooit op de hoofdthread,
         // anders staat de hele speler tot 30 s vast zodra een ondertitel laadt.
         final String su = subUrl, name = dutch ? "Nederlands (OpenSubtitles)" : "English (OpenSubtitles)", lang = dutch ? "nl" : "en";
-        new Thread(() -> Mpv.cmd("sub-add", su, "select", name, lang), "kx-subadd").start();
+        if (finished || !created) return;
+        subThread = new Thread(() -> Mpv.cmd("sub-add", su, "select", name, lang), "kx-subadd");
+        subThread.start();
     }
 
     // ------------------------------------------------------------------ afsluiten
@@ -327,6 +330,8 @@ public class MpvActivity extends Activity implements SurfaceHolder.Callback {
         if (created) {
             created = false;
             try { Mpv.cmd("stop"); } catch (Throwable ignored) { }
+            // een lopende sub-add-opdracht eerst laten eindigen: libmpv vernietigen terwijl een andere thread hem gebruikt crasht native
+            Thread st = subThread; if (st != null && st.isAlive()) { try { st.join(2000); } catch (InterruptedException ignored) { } }
             try { Mpv.call("destroy"); } catch (Throwable ignored) { }
         }
         super.onDestroy();
