@@ -593,3 +593,14 @@ body{background:radial-gradient(1100px 560px at 8% -12%,#22e3ff17,transparent 62
 .status .dot{background:var(--acc);box-shadow:0 0 10px var(--acc)}
 input:focus{outline:2px solid var(--acc)}
 @media (prefers-reduced-motion:reduce){.card,.card .thumb::after,#splash img,.btn,.iconbtn{transition:none!important;animation:none!important}}
+
+/* v2.2.1 fix telefoon: backdrop-filter op .topbar maakt van de balk het "containing block" voor position:fixed,
+   waardoor de tabbalk (onderaan bedoeld) over de bovenbalk heen kwam te liggen. Op smalle schermen dus geen filter op de topbar,
+   en de onderbalk-opmaak van hierboven herstellen (de latere pil-stijl overschreef die). */
+@media (max-width:700px){
+  .topbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:#07080ff2}
+  .tabs{border:0;border-top:1px solid #ffffff14;border-radius:0;padding:6px 6px max(8px,env(safe-area-inset-bottom));background:#0a0b10f6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .tabs button{border-radius:14px;box-shadow:none}
+  .tabs button.active{background:var(--grad);color:#050612;box-shadow:0 2px 12px #7c5cff55}
+  .tabs button.active::before{filter:none;opacity:1}
+}
