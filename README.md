@@ -5,6 +5,13 @@ Alles blijft zichtbaar: er wordt niets gecontroleerd, verborgen of samengevoegd 
 
 **Downloads (Android .apk / Windows .exe):** [Releases → latest](https://github.com/Darude91/Regtur/releases/latest)
 
+## v2.3.0 — vloeiender scrollen op Android en Android TV
+- Het vaste achtergrondverloop (werd bij elke scrollstap opnieuw getekend) is nu één vaste laag.
+- Op touch-apparaten en tv: geen blur-filters (menubalk, labels, pop-ups, hero-achtergrond), geen schaduwen/glans op kaarten, geen scroll-snap in rijen en geen hover-animaties.
+- De hero-achtergrond gebruikt op die apparaten een klein plaatje dat vanzelf zacht oogt, in plaats van een zware blur.
+- Rijen buiten beeld worden niet meer gerenderd (`content-visibility`; niet op tv, daar zoekt de afstandsbediening via de plek van elke kaart).
+- De uitgelichte titel wisselt niet meer (en laadt geen plaatjes) als je naar beneden gescrold bent.
+
 ## Wat zit erin
 - **Films** en **Series** (en **Live TV** zodra er zenders zijn), Netflix-achtige rijen met thumbnails
 - **Gratis bronnen:**

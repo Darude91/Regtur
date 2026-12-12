@@ -604,3 +604,30 @@ input:focus{outline:2px solid var(--acc)}
   .tabs button.active{background:var(--grad);color:#050612;box-shadow:0 2px 12px #7c5cff55}
   .tabs button.active::before{filter:none;opacity:1}
 }
+
+/* ===== v2.3 prestaties (Android, Android TV, touch) ===== */
+/* 1. Vaste achtergrond met 3 verlopen (background-attachment:fixed) wordt op elke scrollstap opnieuw getekend.
+      Nu: één vaste laag die niet meer herschilderd hoeft te worden. */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
+  background:radial-gradient(1100px 560px at 8% -12%,#22e3ff17,transparent 62%),radial-gradient(900px 520px at 100% -5%,#a855f720,transparent 60%),radial-gradient(700px 500px at 50% 120%,#ff4fd812,transparent 60%)}
+/* 2. Elke kaart is een eigen layout-eiland */
+.card{contain:layout style}
+/* 3. Rijen buiten beeld niet laten renderen (niet op tv: daar zoekt de D-pad-navigatie via de plek van elke kaart) */
+body:not(.tv) .row{content-visibility:auto;contain-intrinsic-size:auto 330px}
+/* 4. Geen blur/schaduw/glans op touch en tv */
+html.lite .badge,html.lite .iconbtn,html.lite .langbtn,html.lite .modal,html.lite .p-list,html.lite .p-up,html.lite .pop,
+html.lite .topbar,html.lite body.scrolled .topbar,html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lite .badge{background:#000c}
+html.lite .iconbtn,html.lite .langbtn{background:#ffffff1c}
+html.lite .tabs{background:#0a0b10}
+html.lite .topbar{background:#07080ff5}
+html.lite .thumb,html.lite .card:hover .thumb{box-shadow:none;transition:none}
+html.lite .card:hover .thumb{border-color:#ffffff14}
+html.lite .card,html.lite .card:hover{transition:none}
+html.lite .card:hover{transform:none}
+html.lite .thumb::after{display:none}
+html.lite .hero{box-shadow:none}
+html.lite .hero .bg{filter:none;transform:none;opacity:.5}       /* klein plaatje, vanzelf zacht: geen zware blur */
+html.lite .detail .d-bg{filter:none;transform:none;opacity:.35}
+html.lite .strip{scroll-snap-type:none;overscroll-behavior-x:contain}

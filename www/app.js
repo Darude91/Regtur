@@ -17,6 +17,10 @@ const ENV = (() => {
   return { cap, ios, android, electron, native: cap || electron, nativeHls, tvUA, https: location.protocol === 'https:' };
 })();
 
+// "Lite" = apparaten waar zware effecten (blur, schaduwen, vaste achtergrond) het scrollen traag maken: Android-app, tv, touch
+const LITE = !!(ENV.cap || ENV.tvUA || (window.matchMedia && matchMedia('(hover:none)').matches));
+document.documentElement.classList.toggle('lite', LITE);
+
 // ---------- Opslag ----------
 const LS = {
   get(k, d) { try { const v = localStorage.getItem('kd.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -957,7 +961,7 @@ function renderHero() {
   const hero = heroList[heroIdx], el = $('#hero'); if (!hero) return;
   heroUid = hero.uid;
   const meta = [hero.year ? `<span>${esc(hero.year)}</span>` : '', hero.rating10 ? `<span class="star">★ ${esc(String(hero.rating10))}</span>` : '', hero.srcName ? `<span>${esc(hero.srcName)}</span>` : ''].join('');
-  el.innerHTML = `<div class="bg" style="background-image:url('${esc(thumbURL(hero.poster, 780))}')"></div>
+  el.innerHTML = `<div class="bg" style="background-image:url('${esc(thumbURL(hero.poster, document.documentElement.classList.contains('lite') ? 185 : 780))}')"></div>
     <div class="inner"><img src="${esc(thumbURL(hero.poster, 500))}" data-full="${esc(hero.poster)}" alt=""><div class="htxt"><span class="hk">${KIND_NL[hero.kind] || ''}</span><h1>${esc(hero.title)}</h1>
     <div class="hmeta">${meta}</div>
     <p>${esc(hero.desc || '')}</p>
@@ -969,7 +973,7 @@ function startHeroTimer() {
   stopHeroTimer();
   if (heroList.length < 2 || (ENV.cap && isTV()) || document.body.classList.contains('tv')) return;   // op tv geen automatisch wisselen (focus blijft op de knop)
   heroTimer = setInterval(() => {
-    const h = $('#hero'); if (document.hidden || h.hidden || h.matches(':hover') || h.contains(document.activeElement) || !$('#gridView').hidden || !$('#detail').hidden) return;
+    const h = $('#hero'); if (document.hidden || h.hidden || scrollY > h.offsetHeight || h.matches(':hover') || h.contains(document.activeElement) || !$('#gridView').hidden || !$('#detail').hidden) return;
     heroIdx = (heroIdx + 1) % heroList.length; renderHero();
   }, 9000);
 }
@@ -1149,7 +1153,7 @@ document.addEventListener('scroll', e => {
     const rec = s.closest('.row')._rec;
     if (!showMore(rec)) loadMore(rec.r);
   }
-}, true);
+}, { capture: true, passive: true });
 async function loadMore(row) {
   if (!row || !row.more || row.done || row.loading) return;
   row.loading = true; try { await row.more(); } catch {} finally { row.loading = false; }
@@ -2560,6 +2564,7 @@ window.addEventListener('resize', setUnit);
 function applyTV() {
   setUnit();
   document.body.classList.toggle('tv', isTV());
+  document.documentElement.classList.toggle('lite', LITE || isTV());
   $('#video').controls = !isTV();
   if (!$('#settings').hidden) renderSettings();
 }
