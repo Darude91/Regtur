@@ -5,6 +5,13 @@ Alles blijft zichtbaar: er wordt niets gecontroleerd, verborgen of samengevoegd 
 
 **Downloads (Android .apk / Windows .exe):** [Releases → latest](https://github.com/Darude91/Regtur/releases/latest)
 
+## v2.4.0 — nieuw
+- **Mijn lijst** (☆ op de detailpagina) voor films en series, en **Favoriete zenders** voor live tv: staan als eerste rij onder "Verder kijken".
+- **🎲 Verras me** naast "Bekijken" in de uitgelichte titel: opent een willekeurige titel uit dit tabblad.
+- **Kleurthema** (⚙ → Weergave): Neon, Zonsondergang, Oceaan, Bos of Roze nacht.
+- **Laad-skeletons:** tijdens het laden van de index zie je meteen schimmen van de rijen in plaats van een lege pagina.
+- **Cache werkt automatisch**, zoals bij streamingapps: de instellingen zijn weg. Verse gegevens komen uit de cache, oudere worden meteen getoond en op de achtergrond ververst, en wat veel te oud is wordt vanzelf opgeruimd (downloads blijven staan). Zonder internet wordt de laatst bewaarde index gebruikt.
+
 ## v2.3.0 — vloeiender scrollen op Android en Android TV
 - Het vaste achtergrondverloop (werd bij elke scrollstap opnieuw getekend) is nu één vaste laag.
 - Op touch-apparaten en tv: geen blur-filters (menubalk, labels, pop-ups, hero-achtergrond), geen schaduwen/glans op kaarten, geen scroll-snap in rijen en geen hover-animaties.

@@ -631,3 +631,14 @@ html.lite .hero{box-shadow:none}
 html.lite .hero .bg{filter:none;transform:none;opacity:.5}       /* klein plaatje, vanzelf zacht: geen zware blur */
 html.lite .detail .d-bg{filter:none;transform:none;opacity:.35}
 html.lite .strip{scroll-snap-type:none;overscroll-behavior-x:contain}
+
+/* ===== v2.4: mijn lijst, verras me, laad-skeletons ===== */
+#dFav{margin-top:2px}
+#dFav.on{background:var(--grad);color:#050612;border-color:transparent;font-weight:700}
+.hbtns{display:flex;gap:10px;flex-wrap:wrap}
+.skel{margin-top:22px;text-align:left;pointer-events:none}
+.sk-head{width:170px;height:16px;border-radius:8px;margin:18px 4vw 10px;background:#ffffff12}
+.sk-row{display:flex;gap:12px;overflow:hidden;padding:4px 4vw 10px}
+.sk-row i{flex:none;width:var(--cardw,140px);aspect-ratio:2/3;border-radius:12px;background:linear-gradient(100deg,#ffffff0a 30%,#ffffff1c 50%,#ffffff0a 70%) 0 0/220% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{background-position:-220% 0}}
+html.lite .sk-row i{animation:none;background:#ffffff0d}

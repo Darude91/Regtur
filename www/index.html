@@ -80,6 +80,7 @@
         <div class="d-meta" id="dMeta"></div>
         <p class="d-desc" id="dDesc"></p>
         <div class="d-actions" id="dActions"></div>
+        <div class="d-actions"><button class="btn" id="dFav" type="button">☆ Mijn lijst</button></div>
         <div class="episodes" id="dEpisodes"></div>
         <div class="similar" id="dSimilar"></div>
       </div>
@@ -131,6 +132,8 @@
     <h2>Instellingen</h2>
 
     <h3>Weergave</h3>
+    <label class="toggle"><span style="flex:1">Kleurthema<small>Accentkleur van knoppen, tabs en randen</small></span>
+      <select id="setTheme" class="sel" style="width:auto;margin:0"></select></label>
     <label class="toggle"><span style="flex:1">TV-modus (grote kaarten, afstandsbediening)<small>Automatisch = aan op Android TV of zodra je de pijltjestoetsen gebruikt</small></span>
       <select id="setTV" class="sel" style="width:auto;margin:0"><option value="auto">Automatisch</option><option value="on">Aan</option><option value="off">Uit</option></select></label>
     <label class="toggle"><span style="flex:1">Grootte op TV<small>Kleiner = meer posters en kleinere tekst in beeld</small></span>
@@ -146,13 +149,6 @@
       <select id="setLiveEng" class="sel" style="width:auto;margin:0"><option value="auto">Automatisch</option><option value="hls">hls.js</option><option value="native">Ingebouwd</option><option value="ext">Altijd externe speler</option></select></label>
     <label class="toggle"><input type="checkbox" id="setLiveAutoExt"><span>Bij mislukken automatisch in externe speler<small>Start de zender in mpv als de webspeler geen beeld krijgt.</small></span></label>
     </div>
-
-    <h3>Cache</h3>
-    <label class="toggle"><input type="checkbox" id="setCache"><span>Cache gebruiken<small>Aan: index, beschikbaarheid en beoordelingen worden bewaard → sneller opstarten. Uit: alles realtime, niets bewaard.</small></span></label>
-    <div class="two"><select id="setCacheTTL" class="sel">
-      <option value="3600000">1 uur bewaren</option><option value="21600000">6 uur bewaren</option>
-      <option value="86400000">1 dag bewaren</option><option value="604800000">7 dagen bewaren</option>
-    </select><button class="btn" id="btnCacheClear" type="button">Cache legen</button></div>
 
     <h3>Beoordelingen (Rotten Tomatoes)</h3>
     <p class="hint">Rotten Tomatoes- en IMDb-scores komen via OMDb. Vraag een gratis sleutel aan op <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a> (1000 opvragingen per dag) en vul hem hier in. Sterren van Internet Archive en je provider werken zonder sleutel.</p>
